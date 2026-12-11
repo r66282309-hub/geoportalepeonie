@@ -2871,6 +2871,8 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       if (recentResult.error) {
         console.error(recentResult.error);
         allPoints = [];
+        allHistoricPoints = [];
+        allRilieviPoints = [];
         renderTable();
         setStatus("Errore caricamento segnalazioni survey: " + (recentResult.error.message || "controlla policy Supabase/RLS"), true);
         return;
@@ -3285,7 +3287,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       inner.append(badge,title,fields,btn);body.append(inner);gpById("gpDetail").hidden=false;
       document.querySelectorAll(".gp-record").forEach(e=>e.classList.toggle("selected",e.dataset.record===r.id));
     }
-    function gpBindMarker(marker,p,t){marker.on("popupopen",()=>{if(!currentSession||measureActive||printSelectionActive)return;gpOpen(gpRow(p,t),false);marker.closePopup();});}
+    function gpBindMarker(marker,p,t){marker.on("popupopen",()=>{if(!currentSession||measureActive||printSelectionActive)return;gpOpen(gpRow(p,t),false);queueMicrotask(()=>marker.closePopup());});}
     function gpInit(){
       const openTools=()=>{document.querySelector(".page").classList.remove("sidebar-closed");gpById("gpSidebar").setAttribute("aria-pressed","true");gpById("gpToolsDetails").open=true;gpById("gpToolsDetails").scrollIntoView({block:"start",behavior:"smooth"});requestAnimationFrame(()=>map.invalidateSize());};
       gpById("gpGisTool").onclick=openTools;gpById("gpTableTool").onclick=()=>gpById("btnTable").click();
@@ -3300,9 +3302,9 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       const native=layerControl.getContainer();gpById("gpLayerList").append(native);native.classList.add("gp-native-layers");native.classList.add("leaflet-control-layers-expanded");
       L.DomEvent.disableClickPropagation(panel);L.DomEvent.disableScrollPropagation(panel);
       gpById("gpLayersTool").onclick=()=>setLayerPanel(panel.hidden);gpById("gpLayersClose").onclick=()=>setLayerPanel(false);gpById("gpLayerImport").onclick=()=>{setLayerPanel(false);openTools();document.querySelector(".gis-extra").open=true;};
-      const status=gpById("status");new MutationObserver(()=>{gpById("gpMapStatus").textContent=status.textContent;}).observe(status,{childList:true,characterData:true,subtree:true});
+      const status=gpById("status");gpById("gpMapStatus").textContent=status.textContent;new MutationObserver(()=>{gpById("gpMapStatus").textContent=status.textContent;}).observe(status,{childList:true,characterData:true,subtree:true});
       gpById("btnLogout").addEventListener("click",()=>{gpClose();gpById("gpSearch").value="";if(positionMarker){map.removeLayer(positionMarker);positionMarker=null;}});
-      sb.auth.onAuthStateChange((_event,session)=>{if(!session){gpClose();gpRender();}});gpRender();
+      sb.auth.onAuthStateChange((_event,session)=>{if(!session){gpClose();gpRender();closePhotoModal();}});gpRender();
     }
 
     gpInit();
