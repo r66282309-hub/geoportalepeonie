@@ -1062,17 +1062,35 @@
   </style>
 <link rel="stylesheet" href="geoportale.css">
 <link rel="stylesheet" href="geoportale-atlas.css?v=1">
+<style>
+/* Azioni secondarie integrate nella hero e download nella testata. */
+.peonie-home .gp-home-top-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.peonie-home .gp-home-top-right .institutional-logos{margin:0;align-items:center}
+.peonie-home .gp-home-top-right .top-download{position:static;inset:auto;transform:none;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:8px;overflow:hidden}
+.peonie-home .gp-home-top-right .top-download:hover{transform:translateY(-1px);box-shadow:none}
+.peonie-home .gp-home-top-right .top-download:active{transform:scale(.98)}
+.peonie-home .gp-home-top-right .top-download img{width:auto;height:42px;max-width:145px;border-radius:7px;object-fit:contain}
+.peonie-home .gp-hero-secondary{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px;margin-top:1px}
+.peonie-home .gp-hero-secondary .privacy-link,.peonie-home .gp-hero-secondary .notes-link{margin:0;animation:none;background:transparent;color:var(--forest);border:1px solid #d5dad1;border-radius:8px;box-shadow:none;font-size:12px;padding:10px 12px;line-height:1.35;text-align:left}
+.peonie-home .gp-hero-secondary .privacy-link:hover,.peonie-home .gp-hero-secondary .notes-link:hover{transform:none;background:#e9ede5;box-shadow:none}
+@media(max-width:760px){.peonie-home .gp-home-nav{flex-wrap:wrap;gap:12px}.peonie-home .gp-home-top-right{justify-content:flex-start;gap:8px}.peonie-home .gp-home-top-right .top-download img{height:32px;max-width:115px}}
+@media(max-width:480px){.peonie-home .gp-hero-secondary{align-items:stretch;flex-direction:column}.peonie-home .gp-hero-secondary button{justify-content:flex-start}.peonie-home .gp-home-top-right .institutional-logos{gap:6px;flex-wrap:wrap}}
+</style>
 </head>
 <body class="peonie-home">
   <main>
-    <nav class="gp-home-nav" aria-label="Geoportale Peonie"><a class="peonie-brand" href="index.html" aria-label="Geoportale Peonie, home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 31C8 27 5 17 10 12c4-4 8-2 10 3 2-5 6-7 10-3 5 5 2 15-10 19Z" stroke="currentColor" stroke-width="1.7"/><path d="M20 29V9m0 12c-8-2-12-9-8-13 3-3 7-1 8 3 1-4 5-6 8-3 4 4 0 11-8 13Z" stroke="currentColor" stroke-width="1.5"/><path d="M20 30v7m0-4-7-3m7 3 7-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>peonie<span>.</span></strong><small>GEOPORTALE · SARDEGNA</small></span></a><div class="institutional-logos" aria-label="Loghi istituzionali">
+    <nav class="gp-home-nav" aria-label="Geoportale Peonie"><a class="peonie-brand" href="index.html" aria-label="Geoportale Peonie, home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 31C8 27 5 17 10 12c4-4 8-2 10 3 2-5 6-7 10-3 5 5 2 15-10 19Z" stroke="currentColor" stroke-width="1.7"/><path d="M20 29V9m0 12c-8-2-12-9-8-13 3-3 7-1 8 3 1-4 5-6 8-3 4 4 0 11-8 13Z" stroke="currentColor" stroke-width="1.5"/><path d="M20 30v7m0-4-7-3m7 3 7-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>peonie<span>.</span></strong><small>GEOPORTALE · SARDEGNA</small></span></a><div class="gp-home-top-right"><div class="institutional-logos" aria-label="Loghi istituzionali">
         <a class="institutional-logo-link" href="https://www.regione.sardegna.it/" target="_blank" rel="noopener" aria-label="Apri il sito della Regione Autònoma de Sardigna">
           <img class="institutional-logo ras" src="img/logo_ras_bandiera.png" alt="Regione Autònoma de Sardigna - Regione Autonoma della Sardegna">
         </a>
         <a class="institutional-logo-link" href="https://www.sardegnaagricoltura.it/innovazionericerca/" target="_blank" rel="noopener" aria-label="Apri il sito Agris - Innovazione e ricerca">
           <img class="institutional-logo agris" src="img/logo_agris.png" alt="Agris - Agenzia regionale per la ricerca in agricoltura">
         </a>
-      </div></nav><section class="gp-hero" aria-label="Atlante botanico"><div class="gp-hero-copy"><div class="gp-eyebrow"><span></span> ATLANTE BOTANICO · SARDEGNA</div><h1>La peonia<br><em>selvatica.</em></h1><p class="subtitle">Censimento, monitoraggio e conoscenza delle popolazioni spontanee di peonia in Sardegna. Un progetto di osservazione del territorio.</p><div class="gp-hero-links"><a href="maps.html">Esplora il geoportale ↗</a><a href="survey.htm">Invia una segnalazione</a></div></div><div class="gp-hero-image"><img src="img/Fiore.jpeg" alt="Fiore di peonia" fetchpriority="high"><span>Peonia selvatica · Sardegna</span></div></section><div class="badge counter-badge counter-badge-stack" aria-label="Statistiche pubbliche del progetto">
+      </div><a class="android-download top-download" href="downloads/Peonie_App.apk" download aria-label="Scarica l'app Android Peonie in formato APK">
+          <img src="img/download-android-black.png" alt="Download for Android">
+        </a></div></nav><section class="gp-hero" aria-label="Atlante botanico"><div class="gp-hero-copy"><div class="gp-eyebrow"><span></span> ATLANTE BOTANICO · SARDEGNA</div><h1>La peonia<br><em>selvatica.</em></h1><p class="subtitle">Censimento, monitoraggio e conoscenza delle popolazioni spontanee di peonia in Sardegna. Un progetto di osservazione del territorio.</p><div class="gp-hero-links"><a href="maps.html">Esplora il geoportale ↗</a><a href="survey.htm">Invia una segnalazione</a></div>
+<div class="gp-hero-secondary" aria-label="Informativa e iscrizione"><button class="privacy-link" id="openPrivacy" type="button">📄 Informativa sul trattamento dei dati</button>
+          <button class="notes-link" id="openNotes" type="button">✉️ Iscriviti come rilevatorə</button></div></div><div class="gp-hero-image"><img src="img/Fiore.jpeg" alt="Fiore di peonia" fetchpriority="high"><span>Peonia selvatica · Sardegna</span></div></section><div class="badge counter-badge counter-badge-stack" aria-label="Statistiche pubbliche del progetto">
         <span class="counter-lines">
           <span class="counter-line">
             <span>Segnalazioni da App</span>
@@ -1148,53 +1166,8 @@
         </div>
       </a>
 </section>
-<div class="header-actions" aria-label="Azioni principali">
-        <button class="fun-link" id="openGames" type="button" aria-label="Apri la selezione dei mini giochi">Have fun!</button>
-        <div class="header-buttons">
-          <button class="privacy-link" id="openPrivacy" type="button">📄 Informativa sul trattamento dei dati</button>
-          <button class="notes-link" id="openNotes" type="button">✉️ Iscriviti come rilevatorə</button>
-        </div>
 
-        <a class="android-download" href="downloads/Peonie_App.apk" download aria-label="Scarica l'app Android Peonie in formato APK">
-          <img src="img/download-android-black.png" alt="Download for Android">
-        </a>
-      </div>
   </main>
-
-
-  <div class="games-overlay" id="gamesModal" aria-hidden="true">
-    <div class="games-modal" role="dialog" aria-modal="true" aria-labelledby="gamesTitle">
-      <div class="games-kicker"><span class="dot"></span> Mini giochi</div>
-      <h2 id="gamesTitle">Scegli un gioco</h2>
-      <p class="games-intro">
-        Due piccoli giochi educativi per conoscere le peonie selvatiche e i fattori che possono minacciarle.
-      </p>
-
-      <div class="games-grid">
-        <a class="game-choice" href="game.html">
-          <div>
-            <div class="game-choice-icon" aria-hidden="true">🌺</div>
-            <h3>Missione Peonia</h3>
-            <p>Riconosci le peonie, evita i falsi bersagli e salva il punteggio.</p>
-          </div>
-          <div class="game-choice-footer">Gioca →</div>
-        </a>
-
-        <a class="game-choice" href="invaders.html">
-          <div>
-            <div class="game-choice-icon" aria-hidden="true">🌰</div>
-            <h3>Invaders</h3>
-            <p>Abbatti le ondate di cinghiali sparando ghiande e difendi il prato delle peonie.</p>
-          </div>
-          <div class="game-choice-footer">Gioca →</div>
-        </a>
-      </div>
-
-      <div class="games-buttons">
-        <button class="games-btn" id="gamesClose" type="button">Chiudi</button>
-      </div>
-    </div>
-  </div>
 
 
   <div class="notes-overlay" id="notesModal" aria-hidden="true">
@@ -1291,38 +1264,7 @@ quando non necessario.</li>
 
   <script>
 
-    (function () {
-      const modal = document.getElementById('gamesModal');
-      const openBtn = document.getElementById('openGames');
-      const closeBtn = document.getElementById('gamesClose');
-
-      function openModal() {
-        if (!modal) return;
-        modal.classList.add('is-visible');
-        modal.setAttribute('aria-hidden', 'false');
-      }
-
-      function closeModal() {
-        if (!modal) return;
-        modal.classList.remove('is-visible');
-        modal.setAttribute('aria-hidden', 'true');
-      }
-
-      if (openBtn) openBtn.addEventListener('click', openModal);
-      if (closeBtn) closeBtn.addEventListener('click', closeModal);
-
-      if (modal) {
-        modal.addEventListener('click', function (event) {
-          if (event.target === modal) closeModal();
-        });
-      }
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && modal && modal.classList.contains('is-visible')) {
-          closeModal();
-        }
-      });
-    })();
+    
 
 
     (function () {
