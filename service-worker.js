@@ -1,11 +1,12 @@
 const CACHE_PREFIX = "geoportalepeonie-";
-const CACHE_NAME = CACHE_PREFIX + "v3";
+const CACHE_NAME = CACHE_PREFIX + "v4";
 
 const APP_SHELL = [
   "./",
   "index.html",
   "survey.htm",
   "geoportale.css",
+  "geoportale-atlas.css?v=1",
   "manifest.json"
 ];
 

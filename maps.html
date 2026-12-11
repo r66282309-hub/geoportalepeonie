@@ -924,40 +924,12 @@
     }
   </style>
 <link rel="stylesheet" href="geoportale.css">
+<link rel="stylesheet" href="geoportale-atlas.css?v=1">
 </head>
 
 <body class="peonie-map">
   <div class="page">
-    <header>
-      <div class="title-block">
-        <a class="peonie-brand" href="index.html" aria-label="Geoportale Peonie, home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 31C8 27 5 17 10 12c4-4 8-2 10 3 2-5 6-7 10-3 5 5 2 15-10 19Z" stroke="currentColor" stroke-width="1.7"/><path d="M20 29V9m0 12c-8-2-12-9-8-13 3-3 7-1 8 3 1-4 5-6 8-3 4 4 0 11-8 13Z" stroke="currentColor" stroke-width="1.5"/><path d="M20 30v7m0-4-7-3m7 3 7-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>peonie<span>.</span></strong><small>GEOPORTALE · SARDEGNA</small></span></a><h1>Distribuzione delle peonie</h1><p class="subtitle">Censimento, monitoraggio e strumenti di analisi geografica.</p>
-      </div>
-
-      <div class="actions">
-        <span class="auth-user is-hidden" id="authUser"></span>
-        <a class="link-button" href="index.html">Home</a>
-        <span class="section-label">DATI E CONSULTAZIONE</span>
-        <button type="button" id="btnReload" disabled>Aggiorna dati</button>
-        <button type="button" id="btnTable" disabled>Segnalazioni</button>
-        <button type="button" id="btnNotes" disabled>Utenti iscritti</button>
-        <span class="section-label">STRUMENTI CARTOGRAFICI</span>
-        <button type="button" id="btnMeasure" disabled>Misura distanze</button>
-        <button type="button" id="btnTerrain3d" disabled>3D DEM</button>
-        <button type="button" id="btnPrintPdf" disabled>Layout PDF</button>
-        <button type="button" id="btnCancelPrint" class="is-hidden" disabled>Annulla layout</button>
-        <button type="button" id="btnClearPrint" class="is-hidden" disabled>Cancella riquadro</button>
-        <span class="section-label">IMPORTAZIONE / ESPORTAZIONE</span>
-        <button type="button" id="btnGeojson" disabled>Esporta GeoJSON</button>
-        <button type="button" id="btnKml" disabled>Esporta KML</button>
-        <button type="button" id="btnImportKml" disabled>Importa KML/KMZ</button>
-        <input id="kmlKmzInput" class="is-hidden" type="file" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" multiple>
-        <button type="button" id="btnLogout" class="is-hidden">Esci</button>
-      </div>
-<details class="gis-extra"><summary>Layer di lavoro · GIS</summary><p>Aggiungi dati temporanei alla mappa. Non vengono caricati nel database e scompaiono alla ricarica.</p><label for="gpGeojson">File GeoJSON (WGS84)</label><input id="gpGeojson" type="file" accept=".geojson,.json,application/geo+json,application/json"><form id="gpWmsForm"><label for="gpWmsUrl">URL servizio WMS</label><input id="gpWmsUrl" type="url" placeholder="https://…/wms" required><label for="gpWmsName">Nome layer WMS</label><input id="gpWmsName" type="text" placeholder="nome_layer" required><button type="submit">Aggiungi WMS</button></form><label for="gpRemoveSelect">Layer temporanei</label><select id="gpRemoveSelect"><option value="">Seleziona un layer</option></select><button id="gpRemove" type="button">Rimuovi layer selezionato</button><p id="gpGisStatus" role="status" aria-live="polite"></p></details>
-      <aside class="panel" aria-label="Indice delle segnalazioni">
-        <h2>Indice segnalazioni</h2>
-
-        <div class="stats">
+    <header><div class="title-block"><a class="peonie-brand" href="index.html" aria-label="Geoportale Peonie, home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 31C8 27 5 17 10 12c4-4 8-2 10 3 2-5 6-7 10-3 5 5 2 15-10 19Z" stroke="currentColor" stroke-width="1.7"/><path d="M20 29V9m0 12c-8-2-12-9-8-13 3-3 7-1 8 3 1-4 5-6 8-3 4 4 0 11-8 13Z" stroke="currentColor" stroke-width="1.5"/><path d="M20 30v7m0-4-7-3m7 3 7-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span><strong>peonie<span>.</span></strong><small>GEOPORTALE · SARDEGNA</small></span></a><a class="gp-home-link" href="index.html">Home ↗</a></div><div class="gp-scroll"><div class="gp-explore"><div class="gp-eyebrow"><span></span> ATLANTE BOTANICO</div><h1>La peonia<br><em>selvatica.</em></h1><p class="gp-lead">Esplora la distribuzione delle popolazioni e le osservazioni raccolte in Sardegna.</p><div class="gp-stats-slot"><div class="stats">
           <div class="stat">
             <strong id="totalPoints">0</strong>
             <span>punti totali</span>
@@ -966,7 +938,8 @@
             <strong id="lastUpdate">—</strong>
             <span>ultimo aggiornamento</span>
           </div>
-        </div>
+        </div></div><label class="gp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="gpSearch" placeholder="Cerca rilevatore, luogo, data…" aria-label="Cerca osservazioni"></label><div class="gp-filters" role="group" aria-label="Filtra elenco osservazioni"><button type="button" data-gp-filter="all" aria-pressed="true">Tutte</button><button type="button" data-gp-filter="recent" aria-pressed="false">APP</button><button type="button" data-gp-filter="historic" aria-pressed="false">Storiche</button><button type="button" data-gp-filter="rilievo" aria-pressed="false">Altre</button></div><div class="gp-list-heading"><span>OSSERVAZIONI <b id="gpCount">0</b></span><button type="button" id="gpFitResults">Inquadra risultati ↗</button></div><div id="gpList" class="gp-list" aria-live="polite"></div><button type="button" id="gpMore" hidden>Carica altre osservazioni</button></div><details class="gp-section-details" id="gpStatsDetails"><summary>Legenda e statistiche</summary><aside class="panel" aria-label="Indice delle segnalazioni">
+        <h2>Legenda</h2>
 
         <div class="legend">
           <div class="legend-heading">Segnalazioni APP</div>
@@ -983,8 +956,7 @@
         </div>
 
         <div class="status" id="status">Caricamento dati…</div>
-      </aside>
-      <aside class="pie-panel" aria-label="Distribuzione delle segnalazioni per quantità">
+      </aside><aside class="pie-panel" aria-label="Distribuzione delle segnalazioni per quantità">
         <h3>Grafico per numero individui</h3>
         <div class="pie-wrap">
           <div class="pie-chart" id="surveyPieChart" role="img" aria-label="Distribuzione delle segnalazioni per quantità"></div>
@@ -994,14 +966,33 @@
           </div>
         </div>
         <div class="pie-legend" id="surveyPieLegend"></div>
-      </aside>
-    </header>
+      </aside></details><details class="gp-section-details" id="gpToolsDetails"><summary>Strumenti GIS e amministrazione</summary><div class="actions">
+        
+        
+        <span class="section-label">DATI E CONSULTAZIONE</span>
+        <button type="button" id="btnReload" disabled>Aggiorna dati</button>
+        <button type="button" id="btnTable" disabled>Segnalazioni</button>
+        <button type="button" id="btnNotes" disabled>Utenti iscritti</button>
+        <span class="section-label">STRUMENTI CARTOGRAFICI</span>
+        <button type="button" id="btnMeasure" disabled>Misura distanze</button>
+        <button type="button" id="btnTerrain3d" disabled>3D DEM</button>
+        <button type="button" id="btnPrintPdf" disabled>Layout PDF</button>
+        <button type="button" id="btnCancelPrint" class="is-hidden" disabled>Annulla layout</button>
+        <button type="button" id="btnClearPrint" class="is-hidden" disabled>Cancella riquadro</button>
+        <span class="section-label">IMPORTAZIONE / ESPORTAZIONE</span>
+        <button type="button" id="btnGeojson" disabled>Esporta GeoJSON</button>
+        <button type="button" id="btnKml" disabled>Esporta KML</button>
+        <button type="button" id="btnImportKml" disabled>Importa KML/KMZ</button>
+        <input id="kmlKmzInput" class="is-hidden" type="file" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" multiple>
+        
+      </div><details class="gis-extra"><summary>Layer di lavoro · GIS</summary><p>Aggiungi dati temporanei alla mappa. Non vengono caricati nel database e scompaiono alla ricarica.</p><label for="gpGeojson">File GeoJSON (WGS84)</label><input id="gpGeojson" type="file" accept=".geojson,.json,application/geo+json,application/json"><form id="gpWmsForm"><label for="gpWmsUrl">URL servizio WMS</label><input id="gpWmsUrl" type="url" placeholder="https://…/wms" required><label for="gpWmsName">Nome layer WMS</label><input id="gpWmsName" type="text" placeholder="nome_layer" required><button type="submit">Aggiungi WMS</button></form><label for="gpRemoveSelect">Layer temporanei</label><select id="gpRemoveSelect"><option value="">Seleziona un layer</option></select><button id="gpRemove" type="button">Rimuovi layer selezionato</button><p id="gpGisStatus" role="status" aria-live="polite"></p></details></details></div><div class="gp-sidebar-footer"><span class="auth-user is-hidden" id="authUser"></span><div class="gp-footer-actions"><a href="survey.htm">＋ Nuova segnalazione</a><button type="button" id="btnLogout" class="is-hidden">Esci</button></div></div></header>
 
     <section class="map-shell" aria-label="Mappa delle segnalazioni">
       <div id="map"></div>
-<div class="map-topbar"><div class="map-location-pill">SARDEGNA · Monitoraggio peonie</div><div class="map-style-control" aria-label="Strumenti di navigazione"><button type="button" id="gpSidebar" aria-pressed="true" title="Mostra o nascondi il pannello laterale">Pannello</button><button type="button" id="gpTopo" aria-pressed="true">Mappa</button><button type="button" id="gpSat" aria-pressed="false">Satellite</button><button type="button" id="gpFit" title="Inquadra Sardegna">Estensione</button></div></div>
+<div class="map-topbar"><div class="map-location-pill">SARDEGNA · Monitoraggio peonie</div><div class="map-style-control" aria-label="Strumenti di navigazione"><button type="button" id="gpSidebar" aria-pressed="true" title="Mostra o nascondi il pannello laterale" aria-label="Mostra o nascondi pannello"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><button type="button" id="gpTopo" aria-pressed="true">Mappa</button><button type="button" id="gpSat" aria-pressed="false">Satellite</button><button type="button" id="gpFit" title="Inquadra Sardegna" aria-label="Inquadra Sardegna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4m13 5h4a1 1 0 0 0 1-1v-4"/></svg></button></div></div>
 
-      <div class="terrain-panel" id="terrainPanel" aria-hidden="true">
+      <div class="gp-tools" aria-label="Strumenti mappa"><button type="button" id="gpLayersTool" title="Layer cartografici" aria-label="Layer cartografici" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg></button><button type="button" id="gpTableTool" title="Tabella segnalazioni" aria-label="Tabella segnalazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/></svg></button><button type="button" id="gpGisTool" title="Strumenti GIS" aria-label="Strumenti GIS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21l-5-5Zm5-5 3 3m1-7 3 3"/></svg></button><button type="button" id="gpLocate" title="La mia posizione" aria-label="La mia posizione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button></div><div id="gpLayerPanel" class="gp-float" hidden><div class="gp-float-title"><h2>Layer</h2><button type="button" id="gpLayersClose" aria-label="Chiudi layer">×</button></div><div id="gpLayerList"></div><button type="button" id="gpLayerImport">Aggiungi layer di lavoro</button></div><aside id="gpDetail" class="gp-detail" hidden aria-label="Dettagli osservazione"><button type="button" id="gpDetailClose" class="gp-close" aria-label="Chiudi scheda">×</button><div id="gpDetailBody"></div></aside><div class="gp-map-status" id="gpMapStatus" role="status" aria-live="polite"></div>
+<div class="terrain-panel" id="terrainPanel" aria-hidden="true">
         <div class="terrain-toolbar">
           <div class="terrain-info">
             <strong>Vista 3D</strong><br>
@@ -2093,6 +2084,7 @@
     }
 
     function renderTable() {
+      gpRender();
       const filter = String(tableSearch.value || "").trim().toLowerCase();
 
       const recentRows = allPoints.map(p => ({ type: "recent", label: "Survey", data: p }));
@@ -2480,6 +2472,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       const marker = markersById.get(link.dataset.recordId);
       if (marker) {
         closeTableModal();
+        const group=gpGroup(link.dataset.recordId.split(":")[0]);if(!map.hasLayer(group))map.addLayer(group);
         map.setView(marker.getLatLng(), Math.max(map.getZoom(), 15));
         marker.openPopup();
       }
@@ -2838,6 +2831,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
         if (!ok) return;
       }
 
+      gpClose();
       setStatus("Caricamento dati…");
       layer.clearLayers();
       historicLayer.clearLayers();
@@ -2956,6 +2950,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
         });
 
         marker.bindPopup(makeHistoricPopup(p));
+        gpBindMarker(marker,p,"historic");
         marker.addTo(historicLayer);
         markersById.set(getRecordId(p, "historic"), marker);
       });
@@ -2966,6 +2961,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
         });
 
         marker.bindPopup(makeRilieviPopup(p));
+        gpBindMarker(marker,p,"rilievo");
         marker.addTo(rilieviLayer);
         markersById.set(getRecordId(p, "rilievo"), marker);
       });
@@ -2983,6 +2979,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
         });
 
         marker.bindPopup(makePopup(p));
+        gpBindMarker(marker,p,"recent");
         marker.addTo(layer);
         marker.bringToFront();
         markersById.set(getRecordId(p, "recent"), marker);
@@ -3240,6 +3237,75 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       if (ok) loadPoints();
     });
 
+
+    // Interfaccia editoriale basata sui record già caricati dopo l'autenticazione.
+    let gpFilter="all",gpLimit=40,gpSelected=null,gpRows=[];
+    const gpById=id=>document.getElementById(id);
+    const gpGroup=t=>t==="recent"?layer:t==="historic"?historicLayer:rilieviLayer;
+    function gpPhotos(p,t){return (t==="historic"?getHistoricPhotos(p):t==="recent"?[["Sito",p.photo_site_url||p.photo_url],["Insieme",p.photo_group_url],["Pianta",p.photo_plant_url],["Foglia",p.photo_leaf_under_url]]:[]).filter(([,u])=>typeof u==="string"&&/^https?:\/\//i.test(u));}
+    function gpNorm(v){return String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+    function gpRow(p,t){
+      const label=t==="recent"?"APP":t==="historic"?"Storica":"Altra segnalazione";
+      const title=t==="historic"?(p.place_description||p.compiler||"Osservazione storica"):t==="rilievo"?(p.specie_ipotizzata||"Altra osservazione"):(p.compiler||p.name||"Osservazione peonia");
+      const date=t==="historic"?(p.observation_period||formatDate(p.created_at)):t==="rilievo"?(p.data_ritrovamento||formatDate(p.created_at)):formatDate(p.created_at);
+      const quantity=t==="rilievo"?p.densita_popolazione:p.individuals_estimated||p.land_cover;
+      const color=t==="recent"?getColor(quantity):t==="historic"?"#2563eb":"#dc2626";
+      const lon=t==="rilievo"?p.long:p.lon;
+      return {p,t,label,title,date,quantity,color,lon,id:getRecordId(p,t),photos:gpPhotos(p,t),search:gpNorm([label,title,date,quantity,p.compiler,p.name,p.place_description,p.itinerary,p.notes,p.stato_fenologico,p.campionata,p.lat,lon].join(" "))};
+    }
+    function gpRender(){
+      const list=gpById("gpList"), count=gpById("gpCount");
+      if(!list||!count)return;
+      const query=gpNorm(gpById("gpSearch").value.trim());
+      gpRows=currentSession?[...allPoints.map(p=>gpRow(p,"recent")),...allHistoricPoints.map(p=>gpRow(p,"historic")),...allRilieviPoints.map(p=>gpRow(p,"rilievo"))].filter(r=>(gpFilter==="all"||gpFilter===r.t)&&query.split(/\s+/).every(word=>r.search.includes(word))):[];
+      count.textContent=String(gpRows.length);list.replaceChildren();gpById("gpMore").hidden=gpRows.length<=gpLimit;gpById("gpFitResults").disabled=!gpRows.length;
+      if(!gpRows.length){const p=document.createElement("p");p.className="gp-empty";p.textContent=currentSession?"Nessuna osservazione corrispondente.":"Accedi per consultare le osservazioni.";list.append(p);return;}
+      const fragment=document.createDocumentFragment();
+      gpRows.slice(0,gpLimit).forEach(r=>{
+        const b=document.createElement("button");b.type="button";b.className="gp-record"+(gpSelected===r.id?" selected":"");b.dataset.record=r.id;
+        const thumb=document.createElement("span");thumb.className="gp-thumb";thumb.style.setProperty("--point-color",r.color);thumb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 14c-8 0-10-6-6-8 2-1 4 0 6 3 2-3 4-4 6-3 4 2 2 8-6 8Zm0-5C8 3 15 1 15 5"/></svg>';
+        if(r.photos.length){const img=document.createElement("img");img.loading="lazy";img.alt="";img.src=r.photos[0][1];img.addEventListener("error",()=>img.remove(),{once:true});thumb.append(img);}
+        const content=document.createElement("span");content.className="gp-record-copy";
+        for(const [cls,value] of [["gp-record-category",r.label],["gp-record-title",r.title],["gp-record-meta",[r.date,r.quantity?(r.t==="rilievo"?r.quantity:r.quantity+" individui"):""].filter(Boolean).join(" · ")]]){const e=document.createElement("span");e.className=cls;e.textContent=value;content.append(e);}
+        const arrow=document.createElement("span");arrow.className="gp-record-arrow";arrow.textContent="›";b.append(thumb,content,arrow);b.onclick=()=>gpOpen(r,true);fragment.append(b);
+      });list.append(fragment);
+    }
+    function gpClose(){gpSelected=null;gpById("gpDetail").hidden=true;gpById("gpDetailBody").replaceChildren();document.querySelectorAll(".gp-record.selected").forEach(e=>e.classList.remove("selected"));}
+    function gpOpen(r,zoom){
+      if(!currentSession||!r)return;gpSelected=r.id;
+      if(zoom){const g=gpGroup(r.t);if(!map.hasLayer(g))map.addLayer(g);map.setView([Number(r.p.lat),Number(r.lon)],Math.max(map.getZoom(),15));}
+      gpById("gpLayerPanel").hidden=true;gpById("gpLayersTool").setAttribute("aria-expanded","false");
+      const body=gpById("gpDetailBody");body.replaceChildren();
+      if(r.photos.length){const gallery=document.createElement("div");gallery.className="gp-detail-gallery";r.photos.forEach(([label,url])=>{const b=document.createElement("button");b.type="button";b.title=label;const img=document.createElement("img");img.alt=label;img.src=url;img.loading="lazy";img.onerror=()=>{b.textContent=label;};b.append(img);b.onclick=()=>openPhotoModal(url,label);gallery.append(b);});body.append(gallery);}
+      const inner=document.createElement("div");inner.className="gp-detail-inner";
+      const badge=document.createElement("div");badge.className="gp-eyebrow";badge.textContent=r.label;
+      const title=document.createElement("h2");title.textContent=r.title;
+      const fields=document.createElement("div");fields.className="gp-detail-fields";fields.innerHTML=r.t==="recent"?makePopup(r.p):r.t==="historic"?makeHistoricPopup(r.p):makeRilieviPopup(r.p);fields.querySelectorAll(".popup-title,.popup-photos,.popup-photo-thumbs").forEach(e=>e.remove());
+      const btn=document.createElement("button");btn.type="button";btn.className="gp-detail-action";btn.textContent="Inquadra sulla mappa ↗";btn.onclick=()=>{if(!map.hasLayer(gpGroup(r.t)))map.addLayer(gpGroup(r.t));map.setView([Number(r.p.lat),Number(r.lon)],Math.max(map.getZoom(),16));};
+      inner.append(badge,title,fields,btn);body.append(inner);gpById("gpDetail").hidden=false;
+      document.querySelectorAll(".gp-record").forEach(e=>e.classList.toggle("selected",e.dataset.record===r.id));
+    }
+    function gpBindMarker(marker,p,t){marker.on("popupopen",()=>{if(!currentSession||measureActive||printSelectionActive)return;gpOpen(gpRow(p,t),false);marker.closePopup();});}
+    function gpInit(){
+      const openTools=()=>{document.querySelector(".page").classList.remove("sidebar-closed");gpById("gpSidebar").setAttribute("aria-pressed","true");gpById("gpToolsDetails").open=true;gpById("gpToolsDetails").scrollIntoView({block:"start",behavior:"smooth"});requestAnimationFrame(()=>map.invalidateSize());};
+      gpById("gpGisTool").onclick=openTools;gpById("gpTableTool").onclick=()=>gpById("btnTable").click();
+      gpById("gpSearch").addEventListener("input",()=>{gpLimit=40;gpRender();});
+      document.querySelectorAll("[data-gp-filter]").forEach(b=>b.onclick=()=>{gpFilter=b.dataset.gpFilter;gpLimit=40;document.querySelectorAll("[data-gp-filter]").forEach(i=>i.setAttribute("aria-pressed",String(i===b)));gpRender();});
+      gpById("gpMore").onclick=()=>{gpLimit+=40;gpRender();};
+      gpById("gpFitResults").onclick=()=>{if(!gpRows.length)return;gpRows.forEach(r=>{const group=gpGroup(r.t);if(!map.hasLayer(group))map.addLayer(group);});map.fitBounds(L.latLngBounds(gpRows.map(r=>[Number(r.p.lat),Number(r.lon)])),{padding:[35,35],maxZoom:16});};
+      gpById("gpDetailClose").onclick=gpClose;document.addEventListener("keydown",e=>{if(e.key==="Escape")gpClose();});
+      gpById("gpLocate").onclick=()=>map.locate({setView:true,maxZoom:16,enableHighAccuracy:true});
+      let positionMarker=null;map.on("locationfound",e=>{if(positionMarker)map.removeLayer(positionMarker);positionMarker=L.circleMarker(e.latlng,{radius:8,color:"#fff",weight:3,fillColor:"#193433",fillOpacity:1}).addTo(map).bindTooltip("La tua posizione");});map.on("locationerror",()=>{gpById("gpMapStatus").textContent="Posizione non disponibile. Verifica i permessi del browser.";});
+      const panel=gpById("gpLayerPanel");const setLayerPanel=open=>{panel.hidden=!open;gpById("gpLayersTool").setAttribute("aria-expanded",String(open));if(open){gpClose();layerControl.expand();}};
+      const native=layerControl.getContainer();gpById("gpLayerList").append(native);native.classList.add("gp-native-layers");native.classList.add("leaflet-control-layers-expanded");
+      L.DomEvent.disableClickPropagation(panel);L.DomEvent.disableScrollPropagation(panel);
+      gpById("gpLayersTool").onclick=()=>setLayerPanel(panel.hidden);gpById("gpLayersClose").onclick=()=>setLayerPanel(false);gpById("gpLayerImport").onclick=()=>{setLayerPanel(false);openTools();document.querySelector(".gis-extra").open=true;};
+      const status=gpById("status");new MutationObserver(()=>{gpById("gpMapStatus").textContent=status.textContent;}).observe(status,{childList:true,characterData:true,subtree:true});
+      gpById("btnLogout").addEventListener("click",()=>{gpClose();gpById("gpSearch").value="";if(positionMarker){map.removeLayer(positionMarker);positionMarker=null;}});
+      sb.auth.onAuthStateChange((_event,session)=>{if(!session){gpClose();gpRender();}});gpRender();
+    }
+
+    gpInit();
     window.addEventListener("load", () => {
       setTimeout(async () => {
         map.invalidateSize();
