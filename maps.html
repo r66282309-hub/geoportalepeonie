@@ -925,6 +925,7 @@
   </style>
 <link rel="stylesheet" href="geoportale.css">
 <link rel="stylesheet" href="geoportale-atlas.css?v=1">
+<link rel="stylesheet" href="geoportale-gis.css?v=1">
 </head>
 
 <body class="peonie-map">
@@ -992,6 +993,31 @@
 <div class="map-topbar"><div class="map-location-pill">SARDEGNA · Monitoraggio peonie</div><div class="map-style-control" aria-label="Strumenti di navigazione"><button type="button" id="gpSidebar" aria-pressed="true" title="Mostra o nascondi il pannello laterale" aria-label="Mostra o nascondi pannello"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><button type="button" id="gpTopo" aria-pressed="true">Mappa</button><button type="button" id="gpSat" aria-pressed="false">Satellite</button><button type="button" id="gpFit" title="Inquadra Sardegna" aria-label="Inquadra Sardegna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4m13 5h4a1 1 0 0 0 1-1v-4"/></svg></button></div></div>
 
       <div class="gp-tools" aria-label="Strumenti mappa"><button type="button" id="gpLayersTool" title="Layer cartografici" aria-label="Layer cartografici" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg></button><button type="button" id="gpTableTool" title="Tabella segnalazioni" aria-label="Tabella segnalazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/></svg></button><button type="button" id="gpGisTool" title="Strumenti GIS" aria-label="Strumenti GIS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21l-5-5Zm5-5 3 3m1-7 3 3"/></svg></button><button type="button" id="gpLocate" title="La mia posizione" aria-label="La mia posizione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button></div><div id="gpLayerPanel" class="gp-float" hidden><div class="gp-float-title"><h2>Layer</h2><button type="button" id="gpLayersClose" aria-label="Chiudi layer">×</button></div><div id="gpLayerList"></div><button type="button" id="gpLayerImport">Aggiungi layer di lavoro</button></div><aside id="gpDetail" class="gp-detail" hidden aria-label="Dettagli osservazione"><button type="button" id="gpDetailClose" class="gp-close" aria-label="Chiudi scheda">×</button><div id="gpDetailBody"></div></aside><div class="gp-map-status" id="gpMapStatus" role="status" aria-live="polite"></div>
+
+<div class="gis-pro-panel gp-float" id="gisPro" hidden aria-label="Strumenti GIS">
+  <div class="gp-float-title"><h2>Strumenti GIS</h2><button id="gisClose" type="button" aria-label="Chiudi">×</button></div>
+  <div class="gis-tabs" role="group" aria-label="Sezioni GIS"><button data-gis-tab="draw" aria-pressed="true">Geometrie</button><button data-gis-tab="layers" aria-pressed="false">Layer</button><button data-gis-tab="output" aria-pressed="false">Output</button></div>
+  <section data-gis-page="draw">
+    <h3>Disegno e misure</h3><div class="gis-grid"><button data-draw="marker">Punto</button><button data-draw="polyline">Linea / distanza</button><button data-draw="polygon">Poligono / area</button><button data-draw="rectangle">Rettangolo</button><button data-draw="circle">Cerchio / buffer</button><button id="gisCancelDraw">Annulla disegno</button></div>
+    <p class="gis-hint">Disegna sulla mappa. Le geometrie rimangono in una sessione di lavoro locale.</p>
+    <label>Raggio buffer (m)<input id="gisRadius" type="number" min="1" max="100000" value="500"></label><button id="gisBuffer" class="gis-wide">Buffer da un punto</button>
+    <label>Geometria di lavoro<select id="gisShape"><option value="">Nessuna geometria</option></select></label>
+    <div class="gis-grid"><button id="gisEdit">Modifica geometrie</button><button id="gisDelete">Elimina selezionata</button><button id="gisExportDraw">Esporta disegni</button><button id="gisClearDraw">Pulisci disegni</button></div>
+    <h3>Selezione spaziale</h3><button class="gis-wide" id="gisSelect">Seleziona osservazioni nella geometria</button><div class="gis-grid"><button id="gisExportSelection">Esporta selezione</button><button id="gisClearSelection">Deseleziona</button></div>
+    <p id="gisSelectionCount" class="gis-hint">0 osservazioni selezionate</p>
+  </section>
+  <section data-gis-page="layers" hidden>
+    <h3>Gestione e simbologia</h3><label>Layer<select id="gisLayer"></select></label>
+    <label>Opacità <span id="gisOpacityValue">100%</span><input id="gisOpacity" type="range" min="0" max="100" value="100"></label>
+    <label>Colore vettoriale<input id="gisColor" type="color" value="#b97755"></label>
+    <div class="gis-grid"><button id="gisStyle">Applica colore</button><button id="gisFitLayer">Inquadra layer</button><button id="gisFront">Porta in primo piano</button><button id="gisAttributes">Attributi / CSV</button></div>
+    <p class="gis-hint">La simbologia tematica originale delle osservazioni è protetta.</p>
+    <h3>Servizi cartografici</h3><button id="gisAddLayer" class="gis-wide">Importa GeoJSON / aggiungi WMS</button><button id="gisInfo" class="gis-wide" aria-pressed="false">Interroga WMS sulla mappa</button><pre id="gisInfoResult" hidden></pre>
+  </section>
+  <section data-gis-page="output" hidden><h3>Cartografia e dati</h3><div class="gis-grid"><button id="gisPrint" class="gis-primary">Compositore PDF</button><button id="gisPrintArea">Seleziona area PDF</button><button id="gisExportAll">GeoJSON osservazioni</button><button id="gisKml">KML osservazioni</button><button id="gisImportKml">Importa KML/KMZ</button><button id="gisTerrain">Terreno 3D</button></div><p class="gis-hint">Il compositore impagina la mappa con legenda, scala, nord e metadati.</p></section>
+  <div id="gisStatus" role="status" aria-live="polite"></div>
+</div>
+
 <div class="terrain-panel" id="terrainPanel" aria-hidden="true">
         <div class="terrain-toolbar">
           <div class="terrain-info">
@@ -1010,7 +1036,23 @@
   </div>
 
 
-  <div class="auth-overlay" id="authOverlay" aria-hidden="true">
+  
+<div id="gisPrintModal" class="gis-modal" hidden><div class="gis-print-shell" role="dialog" aria-modal="true" aria-labelledby="gisPrintTitle">
+<div class="gis-modal-head"><div><div class="gp-eyebrow">CARTOGRAFIA · PEONIE</div><h2 id="gisPrintTitle">Compositore di stampa</h2></div><button id="gisPrintClose" aria-label="Chiudi compositore">×</button></div>
+<div class="gis-print-main"><div class="gis-print-settings">
+<label>Titolo<input id="gisTitle" maxlength="100" value="Distribuzione della peonia selvatica"></label>
+<label>Sottotitolo<input id="gisSubtitle" maxlength="120" value="Censimento e monitoraggio · Sardegna"></label>
+<label>Autore / ente<input id="gisAuthor" maxlength="100" placeholder="Facoltativo"></label>
+<label>Note e fonte aggiuntiva<textarea id="gisNotes" maxlength="240" rows="3" placeholder="Facoltativo"></textarea></label>
+<div class="gis-grid"><label>Formato<select id="gisPaper"><option>A4</option><option>A3</option></select></label><label>Orientamento<select id="gisOrientation"><option value="landscape">Orizzontale</option><option value="portrait">Verticale</option></select></label></div>
+<label>Stile<select id="gisTheme"><option value="atlas">Atlante · verde bosco</option><option value="technical">Tecnico · bianco e nero</option></select></label>
+<label>Area<select id="gisExtent"><option value="current">Vista corrente</option><option value="selected">Rettangolo selezionato</option></select></label>
+<label class="gis-check"><input id="gisLegend" type="checkbox" checked> Legenda dei layer visibili</label><label class="gis-check"><input id="gisNorth" type="checkbox" checked> Freccia del nord</label><label class="gis-check"><input id="gisScale" type="checkbox" checked> Scala grafica e numerica</label>
+<button id="gisPreview" class="gis-primary">Genera anteprima PDF</button><button id="gisSave" disabled>Scarica PDF</button><div id="gisPrintStatus" role="status" aria-live="polite">Configura il foglio e genera l'anteprima.</div>
+</div><div class="gis-preview-pane"><div class="gis-preview-empty" id="gisPreviewEmpty"><strong>Il tuo layout</strong><p>Anteprima del documento pronto per la stampa.</p></div><iframe id="gisPdfFrame" title="Anteprima PDF" hidden></iframe></div></div></div></div>
+<div id="gisAttrModal" class="gis-modal" hidden><div class="gis-attr-shell" role="dialog" aria-modal="true" aria-labelledby="gisAttrTitle"><div class="gis-modal-head"><h2 id="gisAttrTitle">Tabella degli attributi</h2><button id="gisAttrClose" aria-label="Chiudi tabella">×</button></div><div class="gis-attr-bar"><input id="gisAttrSearch" type="search" placeholder="Cerca negli attributi"><button id="gisAttrCsv">Esporta CSV</button><span id="gisAttrCount"></span></div><div class="gis-attr-table" id="gisAttrTable"></div><div class="gis-attr-bar"><button id="gisAttrPrev">Precedente</button><button id="gisAttrNext">Successiva</button></div></div></div>
+
+<div class="auth-overlay" id="authOverlay" aria-hidden="true">
     <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <div class="auth-kicker"><span class="dot"></span> Area riservata</div>
       <h2 id="authTitle">Accesso alla mappa</h2>
@@ -2622,7 +2664,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       updatePrintButtons();
 
       try {
-        await makePdfFromBounds(printSelectionLayer.getBounds());
+        if(window.peoniePrintComposer) window.peoniePrintComposer(printSelectionLayer.getBounds()); else await makePdfFromBounds(printSelectionLayer.getBounds());
       } catch (error) {
         console.error(error);
         setStatus("Errore durante la creazione del PDF. Verifica la connessione e riprova.", true);
@@ -2791,7 +2833,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
     }
 
     btnMeasure.addEventListener("click", toggleMeasure);
-    btnPrintPdf.addEventListener("click", exportSelectedAreaPdf);
+    btnPrintPdf.addEventListener("click", () => window.peoniePrintComposer ? window.peoniePrintComposer() : exportSelectedAreaPdf());
     btnCancelPrint.addEventListener("click", () => stopPrintSelection());
     btnClearPrint.addEventListener("click", () => clearPrintSelection(true));
 
@@ -3321,5 +3363,6 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       if (terrainMap) terrainMap.resize();
     });
   </script>
+<script src="geoportale-gis.js?v=1"></script>
 </body>
 </html>
