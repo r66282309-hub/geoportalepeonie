@@ -925,7 +925,7 @@
   </style>
 <link rel="stylesheet" href="geoportale.css">
 <link rel="stylesheet" href="geoportale-atlas.css?v=1">
-<link rel="stylesheet" href="geoportale-gis.css?v=1">
+<link rel="stylesheet" href="geoportale-gis.css?v=2">
 </head>
 
 <body class="peonie-map">
@@ -996,7 +996,7 @@
 
 <div class="gis-pro-panel gp-float" id="gisPro" hidden aria-label="Strumenti GIS">
   <div class="gp-float-title"><h2>Strumenti GIS</h2><button id="gisClose" type="button" aria-label="Chiudi">×</button></div>
-  <div class="gis-tabs" role="group" aria-label="Sezioni GIS"><button data-gis-tab="draw" aria-pressed="true">Geometrie</button><button data-gis-tab="layers" aria-pressed="false">Layer</button><button data-gis-tab="output" aria-pressed="false">Output</button></div>
+  <div class="gis-tabs" role="group" aria-label="Sezioni GIS"><button data-gis-tab="draw" aria-pressed="true">Geometrie</button><button data-gis-tab="layers" aria-pressed="false">Layer</button><button data-gis-tab="analysis" aria-pressed="false">Analisi</button><button data-gis-tab="output" aria-pressed="false">Output</button></div>
   <section data-gis-page="draw">
     <h3>Disegno e misure</h3><div class="gis-grid"><button data-draw="marker">Punto</button><button data-draw="polyline">Linea / distanza</button><button data-draw="polygon">Poligono / area</button><button data-draw="rectangle">Rettangolo</button><button data-draw="circle">Cerchio / buffer</button><button id="gisCancelDraw">Annulla disegno</button></div>
     <p class="gis-hint">Disegna sulla mappa. Le geometrie rimangono in una sessione di lavoro locale.</p>
@@ -1014,7 +1014,12 @@
     <p class="gis-hint">La simbologia tematica originale delle osservazioni è protetta.</p>
     <h3>Servizi cartografici</h3><button id="gisAddLayer" class="gis-wide">Importa GeoJSON / aggiungi WMS</button><button id="gisInfo" class="gis-wide" aria-pressed="false">Interroga WMS sulla mappa</button><pre id="gisInfoResult" hidden></pre>
   </section>
-  <section data-gis-page="output" hidden><h3>Cartografia e dati</h3><div class="gis-grid"><button id="gisPrint" class="gis-primary">Compositore PDF</button><button id="gisPrintArea">Seleziona area PDF</button><button id="gisExportAll">GeoJSON osservazioni</button><button id="gisKml">KML osservazioni</button><button id="gisImportKml">Importa KML/KMZ</button><button id="gisTerrain">Terreno 3D</button></div><p class="gis-hint">Il compositore impagina la mappa con legenda, scala, nord e metadati.</p></section>
+  <section data-gis-page="analysis" hidden>
+<h3>Geoprocessing</h3><label>Geometria A<select id="gaA"></select></label><label>Geometria B<select id="gaB"></select></label><label>Operazione<select id="gaOp"><option value="intersect">Intersezione</option><option value="union">Unione</option><option value="difference">Differenza A − B</option><option value="buffer">Buffer A</option></select></label><label>Distanza buffer (m)<input id="gaBuffer" type="number" min="1" max="100000" value="500"></label><button id="gaRun" class="gis-wide gis-primary">Esegui</button>
+<h3>Griglia di densità</h3><label>Lato cella (m)<input id="gaGridSize" type="number" min="100" max="50000" value="1000"></label><label>Estensione<select id="gaGridExtent"><option value="view">Vista corrente</option><option value="all">Tutte le osservazioni</option></select></label><label>Origine dati<select id="gaSource"><option value="all">Tutte le osservazioni</option><option value="recent">APP</option><option value="historic">Storiche</option><option value="rilievo">Altre</option></select></label><button id="gaGrid" class="gis-wide">Genera griglia</button><p class="gis-hint">Celle a superficie equivalente su griglia sferica locale; conteggio di osservazioni, non di individui.</p>
+<h3>Statistiche zonali</h3><p class="gis-hint">Conteggi per poligono, densità per km² e ripartizione per origine delle osservazioni.</p><button id="gaZonal" class="gis-wide">Calcola sulle geometrie di lavoro</button>
+<h3>Profilo altimetrico</h3><p class="gis-hint">Seleziona una linea nella geometria A. DEM Terrarium, risoluzione e accuratezza variabili.</p><button id="gaProfile" class="gis-wide">Genera profilo</button>
+<h3>Risultati</h3><div id="gaResults" class="ga-results">Nessun risultato.</div><div class="gis-grid"><button id="gaExport">Esporta GeoJSON</button><button id="gaClear">Pulisci analisi</button></div></section><section data-gis-page="output" hidden><h3>Cartografia e dati</h3><div class="gis-grid"><button id="gisPrint" class="gis-primary">Compositore PDF</button><button id="gisPrintArea">Seleziona area PDF</button><button id="gisExportAll">GeoJSON osservazioni</button><button id="gisKml">KML osservazioni</button><button id="gisImportKml">Importa KML/KMZ</button><button id="gisTerrain">Terreno 3D</button></div><p class="gis-hint">Il compositore impagina la mappa con legenda, scala, nord e metadati.</p><h3>Progetto cartografico</h3><div class="gis-grid"><button id="gaSaveProject">Salva progetto JSON</button><button id="gaOpenProject">Apri progetto JSON</button></div><input id="gaProjectFile" type="file" accept=".json,application/json" hidden><p class="gis-hint">File locale: estensione, layer, disegni, risultati e impostazioni stampa. Non contiene credenziali né copia delle osservazioni Supabase.</p></section>
   <div id="gisStatus" role="status" aria-live="polite"></div>
 </div>
 
@@ -1048,7 +1053,7 @@
 <label>Stile<select id="gisTheme"><option value="atlas">Atlante · verde bosco</option><option value="technical">Tecnico · bianco e nero</option></select></label>
 <label>Area<select id="gisExtent"><option value="current">Vista corrente</option><option value="selected">Rettangolo selezionato</option></select></label>
 <label class="gis-check"><input id="gisLegend" type="checkbox" checked> Legenda dei layer visibili</label><label class="gis-check"><input id="gisNorth" type="checkbox" checked> Freccia del nord</label><label class="gis-check"><input id="gisScale" type="checkbox" checked> Scala grafica e numerica</label>
-<button id="gisPreview" class="gis-primary">Genera anteprima PDF</button><button id="gisSave" disabled>Scarica PDF</button><div id="gisPrintStatus" role="status" aria-live="polite">Configura il foglio e genera l'anteprima.</div>
+<details class="ga-layout-settings"><summary>Posizione elementi sul foglio</summary><p class="gis-hint">Trascina titolo, mappa, legenda, nord e scala nello schema. Le posizioni vengono utilizzate nel PDF.</p><div id="gaLayout" class="ga-layout" aria-label="Schema del foglio di stampa"></div><button id="gaResetLayout" type="button">Ripristina posizioni</button></details><button id="gisPreview" class="gis-primary">Genera anteprima PDF</button><button id="gisSave" disabled>Scarica PDF</button><div id="gisPrintStatus" role="status" aria-live="polite">Configura il foglio e genera l'anteprima.</div>
 </div><div class="gis-preview-pane"><div class="gis-preview-empty" id="gisPreviewEmpty"><strong>Il tuo layout</strong><p>Anteprima del documento pronto per la stampa.</p></div><iframe id="gisPdfFrame" title="Anteprima PDF" hidden></iframe></div></div></div></div>
 <div id="gisAttrModal" class="gis-modal" hidden><div class="gis-attr-shell" role="dialog" aria-modal="true" aria-labelledby="gisAttrTitle"><div class="gis-modal-head"><h2 id="gisAttrTitle">Tabella degli attributi</h2><button id="gisAttrClose" aria-label="Chiudi tabella">×</button></div><div class="gis-attr-bar"><input id="gisAttrSearch" type="search" placeholder="Cerca negli attributi"><button id="gisAttrCsv">Esporta CSV</button><span id="gisAttrCount"></span></div><div class="gis-attr-table" id="gisAttrTable"></div><div class="gis-attr-bar"><button id="gisAttrPrev">Precedente</button><button id="gisAttrNext">Successiva</button></div></div></div>
 
@@ -3363,6 +3368,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       if (terrainMap) terrainMap.resize();
     });
   </script>
-<script src="geoportale-gis.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+<script src="geoportale-gis.js?v=2"></script>
 </body>
 </html>
