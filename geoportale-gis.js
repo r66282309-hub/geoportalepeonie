@@ -131,7 +131,8 @@ const ecoMeta={
  compare:["Confronto delle fonti","Celle con osservazioni della fonte di riferimento, delle altre o di entrambe. Una cella senza osservazioni non implica assenza.","Lato cella (m)"],
  extract:["Estrazione segnalazioni","Restituisce tutti i punti della vista che rispettano i filtri.",null],
  zonal:["Statistiche di zona","Conta le segnalazioni nell’area, con densità per km² e ripartizione delle fonti.",null],
- environment:["Caratteristiche ambientali","Campiona quota, pendenza, esposizione e, se disponibile, substrato geologico nei punti della vista.",null]
+ environment:["Caratteristiche ambientali","Campiona quota, pendenza, esposizione e, se disponibile, substrato geologico nei punti della vista.",null],
+ suitability:["Vocazione ambientale sperimentale","Confronta le condizioni dei siti osservati con il background terrestre e produce un indice relativo sulla griglia.",null]
 };
 function gaText(t){$("gaResults").textContent=t;}
 function refreshAnalysis(){
@@ -140,7 +141,7 @@ function refreshAnalysis(){
  $("ecoTotal").textContent=String(allSegnalazioni.length);
 }
 map.on("segnalazioni:loaded",refreshAnalysis);
-function syncEco(){const op=$("ecoOp").value,m=ecoMeta[op];$("ecoExplain").textContent=m[1];$("ecoDistance").hidden=!m[2];if(m[2])$("ecoDistanceLabel").textContent=m[2];$("ecoCluster").hidden=op!=="clusters";$("ecoReference").hidden=op!=="compare";$("ecoArea").hidden=$("ecoExtent").value!=="drawn";$("ecoEnvironment").hidden=op!=="environment";}
+function syncEco(){const op=$("ecoOp").value,m=ecoMeta[op];$("ecoExplain").textContent=m[1];$("ecoDistance").hidden=!m[2];if(m[2])$("ecoDistanceLabel").textContent=m[2];$("ecoCluster").hidden=op!=="clusters";$("ecoReference").hidden=op!=="compare";$("ecoArea").hidden=$("ecoExtent").value!=="drawn";$("ecoEnvironment").hidden=op!=="environment"&&op!=="suitability";$("ecoModel").hidden=op!=="suitability";}
 $("ecoOp").onchange=syncEco;$("ecoExtent").onchange=syncEco;
 for(const [id,kind] of [["gaDrawArea","polygon"],["gaDrawRect","rectangle"]])$(id).onclick=()=>{start(kind);analysisDrawing=true;};
 function ecoArea(){const scope=$("ecoExtent").value;if(scope==="all")return null;if(scope==="drawn"){const l=work.getLayers().find(l=>String(L.stamp(l))===$("gaA").value);if(!l)throw Error("Disegna o scegli un’area di studio.");return geometryFeature(l).geometry;}const b=map.getBounds();return {type:"Polygon",coordinates:[[[b.getWest(),b.getSouth()],[b.getEast(),b.getSouth()],[b.getEast(),b.getNorth()],[b.getWest(),b.getNorth()],[b.getWest(),b.getSouth()]]]};}
@@ -166,11 +167,12 @@ $("gaRun").onclick=gaGuard(async(owner,epoch)=>{
  if(!Number.isInteger(distance)||distance<100||distance>50000)throw Error("Distanza da 100 a 50000 metri.");
  if(!Number.isInteger(minpts)||minpts<2||minpts>100)throw Error("Minimo punti da 2 a 100.");
  gaText("Elaborazione PostGIS in corso…");setEcoLegend([]);
- const {data:fc,error}=await sb.rpc("peonie_gis_ecology",{p_operation:op==="environment"?"extract":op,p_source:source,p_species:$("ecoSpecies").value,p_certain:$("ecoCertain").checked,p_year_min:from,p_year_max:to,p_area:area,p_distance:distance,p_minpts:minpts,p_reference:reference});
+ const {data:fc,error}=await sb.rpc("peonie_gis_ecology",{p_operation:["environment","suitability"].includes(op)?"extract":op,p_source:source,p_species:$("ecoSpecies").value,p_certain:$("ecoCertain").checked,p_year_min:from,p_year_max:to,p_area:area,p_distance:distance,p_minpts:minpts,p_reference:reference});
  if(epoch!==analysisEpoch||currentSession?.user?.id!==owner)return;
  if(error)throw Error(error.message||"Errore PostGIS");if(!fc||!Array.isArray(fc.features))throw Error("Risposta PostGIS non valida.");
  if(!fc.features.length){gaText("Nessun risultato per questi filtri.");return;}
  if(op==="environment"){await environmentAnalysis(fc,{source,species:$("ecoSpecies").value,from,to,area,certain:$("ecoCertain").checked},owner,epoch);return;}
+ if(op==="suitability"){await suitabilityAnalysis(fc,{source,species:$("ecoSpecies").value,from,to,area,certain:$("ecoCertain").checked},owner,epoch);return;}
  let summary=fc.totale+" osservazioni filtrate",legend=new Map();
  const palette=["#f1e4c4","#e9ac78","#c97955","#9f4160","#652747"],clusterColors=["#287271","#d58f42","#6b5ca5","#bd5570","#4778a6","#b57343","#6e923a","#ad658c","#477e7c","#6b81b2","#bb7e9f","#8d7740","#914c47"];
  for(const f of fc.features){const p=f.properties;let color="#b97755",label=ecoMeta[op][0];
@@ -216,8 +218,8 @@ $("ecoGeologyFile").onchange=async e=>{
  }catch(err){$("ecoGeologyStatus").textContent=err.message||"Errore importazione.";}
 };
 function rockAt(lon,lat,field){if(!geologyData||!field)return {value:null,status:"non_caricata"};const p=turf.point([lon,lat]);const vals=new Set();let matched=false;for(const {f,b} of geologyData){if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])continue;if(turf.booleanPointInPolygon(p,f)){matched=true;const v=f.properties?.[field];if(v!==null&&v!==undefined&&String(v).trim())vals.add(String(v));}}return {value:vals.size===1?[...vals][0]:null,status:vals.size>1?"sovrapposizione_ambigua":vals.size===1?"ok":matched?"attributo_mancante":"fuori_copertura"};}
-function terrainSampler(){
- const z=13,n=2**z,size=256,world=n*size,cache=new Map();
+function terrainSampler(z=13){
+ const n=2**z,size=256,world=n*size,cache=new Map();
  async function pixel(x,y){const tx=((Math.floor(x/size)%n)+n)%n,ty=Math.floor(y/size);if(ty<0||ty>=n)throw Error("Fuori copertura DEM.");const key=tx+"/"+ty;
  if(!cache.has(key))cache.set(key,(async()=>{const r=await fetch("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"+z+"/"+key+".png",{signal:AbortSignal.timeout(20000),credentials:"omit"});if(!r.ok)throw Error("DEM HTTP "+r.status);const bm=await createImageBitmap(await r.blob());const canvas=document.createElement("canvas");canvas.width=bm.width;canvas.height=bm.height;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bm,0,0);bm.close();if(canvas.width!==size||canvas.height!==size)throw Error("Dimensione tessera DEM inattesa.");return ctx.getImageData(0,0,size,size).data;})());
  const bytes=await cache.get(key),i=4*((((y%size)+size)%size)*size+((x%size)+size)%size);if(bytes[i+3]===0)throw Error("NoData DEM");return bytes[i]*256+bytes[i+1]+bytes[i+2]/256-32768;}
@@ -240,6 +242,66 @@ async function environmentAnalysis(fc,filters,owner,epoch){
 }
 $("btnLogout").addEventListener("click",clearGeology);
 sb.auth.onAuthStateChange((_e,s)=>{if(!s)clearGeology();});
+
+
+/* Exploratory, presence/background suitability model, not an occurrence probability. */
+function ecoProject(lon,lat){const r=6371008.8,c=Math.cos(40*Math.PI/180);return [r*lon*Math.PI/180*c,r*Math.sin(lat*Math.PI/180)/c];}
+function ecoInverse(x,y){const r=6371008.8,c=Math.cos(40*Math.PI/180);return [x/(r*c)*180/Math.PI,Math.asin(Math.max(-1,Math.min(1,y*c/r)))*180/Math.PI];}
+function ecoSigmoid(v){return 1/(1+Math.exp(-Math.max(-35,Math.min(35,v))));}
+function ecoRaw(p){const a=p.esposizione_deg===null?null:p.esposizione_deg*Math.PI/180;return [p.quota_m,p.pendenza_deg,a===null?0:Math.cos(a),a===null?0:Math.sin(a),a===null?1:0];}
+function ecoFit(rows,useRock){
+ const nP=rows.filter(r=>r.y===1).length,nB=rows.length-nP;if(nP<5||nB<10)throw Error("Campioni insufficienti per il modello.");
+ const raw=rows.map(r=>ecoRaw(r.env)),mean=raw[0].map((_,i)=>raw.reduce((s,x)=>s+x[i],0)/raw.length),sd=mean.map((v,i)=>Math.sqrt(raw.reduce((s,x)=>s+(x[i]-v)**2,0)/raw.length)||1);
+ const counts=new Map();if(useRock)for(const r of rows)counts.set(r.env.substrato_geologico,(counts.get(r.env.substrato_geologico)||0)+1);
+ const rocks=[...counts].filter(([k,n])=>k!==null&&n>=5).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]))).slice(0,12).map(([k])=>k);
+ function features(env){const a=ecoRaw(env).map((v,i)=>Math.max(-5,Math.min(5,(v-mean[i])/sd[i])));return [1,...a,a[0]**2,a[1]**2,...rocks.map(k=>env.substrato_geologico===k?1:0),...(useRock?[rocks.includes(env.substrato_geologico)?0:1]:[])];}
+ const samples=rows.map(r=>({x:features(r.env),y:r.y,w:r.y?0.5/nP:0.5/nB})),w=Array(samples[0].x.length).fill(0),lambda=.08;
+ for(let iter=0;iter<500;iter++){const grad=w.map((v,i)=>i?lambda*v:0);for(const r of samples){const z=w.reduce((s,v,i)=>s+v*r.x[i],0),err=r.w*(ecoSigmoid(z)-r.y);for(let i=0;i<w.length;i++)grad[i]+=err*r.x[i];}const rate=.12/Math.sqrt(1+iter/100);for(let i=0;i<w.length;i++)w[i]-=rate*grad[i];if(Math.max(...grad.map(Math.abs))<1e-6)break;}
+ return {predict:env=>ecoSigmoid(w.reduce((s,v,i)=>s+v*features(env)[i],0)),coefficients:w,mean,sd,rocks,lambda};
+}
+function ecoAuc(rows){const p=rows.filter(r=>r.y===1),b=rows.filter(r=>r.y===0);if(!p.length||!b.length)return null;let score=0;for(const a of p)for(const c of b)score+=a.score>c.score?1:a.score===c.score?.5:0;return score/(p.length*b.length);}
+function ecoSpatialCV(rows,useRock){const folds=[];for(let fold=0;fold<4;fold++){const test=rows.filter(r=>r.fold===fold),train=rows.filter(r=>r.fold!==fold);if(test.filter(r=>r.y===1).length<3||test.filter(r=>r.y===0).length<10||train.filter(r=>r.y===1).length<10)continue;const model=ecoFit(train,useRock),auc=ecoAuc(test.map(r=>({...r,score:model.predict(r.env)})));if(auc!==null)folds.push({fold:fold+1,auc,presences:test.filter(r=>r.y===1).length,background:test.filter(r=>r.y===0).length});}return folds;}
+function ecoFold(x,y){const a=Math.floor(x/20000),b=Math.floor(y/20000);return ((Math.imul(a,73856093)^Math.imul(b,19349663))>>>0)%4;}
+let modelCancelled=false;
+$("ecoModelCancel").onclick=()=>{modelCancelled=true;$("ecoModelCancel").disabled=true;gaText("Interruzione richiesta…");};
+async function suitabilityAnalysis(fc,filters,owner,epoch){
+ modelCancelled=false;$("ecoModelCancel").disabled=false;
+ try{
+ const active=()=>!modelCancelled&&epoch===analysisEpoch&&currentSession?.user?.id===owner;
+ const check=()=>{if(!active())throw Error("Modello interrotto.");};
+ const step=Number($("ecoModelStep").value),useRock=$("ecoModelRock").checked,field=$("ecoGeologyField").value;
+ if(![1000,3000,5000].includes(step))throw Error("Passo griglia non valido.");
+ if(useRock&&(!geologyData||!field))throw Error("Carica la geologia vettoriale e scegli il campo del substrato.");
+ if(!window.turf)throw Error("Turf non disponibile.");
+ // The regional default bounds contain the island, not a purported precise coastline.
+ const region=filters.area||{type:"Polygon",coordinates:[[[8,38.8],[10,38.8],[10,41.4],[8,41.4],[8,38.8]]]};
+ const domain=turf.feature(region),bounds=turf.bbox(domain),lo=ecoProject(bounds[0],bounds[1]),hi=ecoProject(bounds[2],bounds[3]);
+ const minX=Math.floor(lo[0]/step),maxX=Math.floor(hi[0]/step),minY=Math.floor(lo[1]/step),maxY=Math.floor(hi[1]/step);
+ if((maxX-minX+1)*(maxY-minY+1)>2500)throw Error("Area troppo ampia per questo passo. Usa 5 km o ritaglia l'area di studio.");
+ const grid=[];for(let iy=minY;iy<=maxY;iy++)for(let ix=minX;ix<=maxX;ix++){const x=(ix+.5)*step,y=(iy+.5)*step,coord=ecoInverse(x,y);if(turf.booleanPointInPolygon(turf.point(coord),domain))grid.push({x,y,ix,iy,coord,yClass:0});}
+ const thin=new Map();for(const f of [...fc.features].sort((a,b)=>String(a.id).localeCompare(String(b.id)))){const coord=f.geometry.coordinates;if(!turf.booleanPointInPolygon(turf.point(coord),domain))continue;const [x,y]=ecoProject(...coord),key=Math.floor(x/1000)+","+Math.floor(y/1000);if(!thin.has(key))thin.set(key,{coord,x,y,yClass:1});}
+ if(thin.size<20)throw Error("Servono almeno 20 celle di presenza distinte da 1 km. Amplia i filtri; il modello per una specie rara non è affidabile.");
+ const sampler=terrainSampler(12),items=[...thin.values(),...grid];let cursor=0,done=0,missing=0;
+ const geologySnapshot=geologyData;const workers=Array.from({length:6},async()=>{while(cursor<items.length&&active()){const item=items[cursor++];try{const env=await sampler(...item.coord);if(useRock){if(geologyData!==geologySnapshot)throw Error("Geologia modificata durante il calcolo.");const rock=rockAt(...item.coord,field);env.substrato_geologico=rock.value;}if(env.quota_m>0&&(!useRock||env.substrato_geologico!==null))item.env=env;else item.masked=true;}catch(e){item.failed=true;missing++;}done++;if(active()&&(done%10===0||done===items.length))gaText("Campionamento DEM"+(useRock?" e geologia":"")+": "+done+"/"+items.length+" · dati mancanti "+missing);}});
+ await Promise.all(workers);check();
+ const pres=[...thin.values()].filter(r=>r.env),background=grid.filter(r=>r.env);
+ if(pres.length<20||background.length<50)throw Error("Campioni validi insufficienti: "+pres.length+" presenze e "+background.length+" background. Controlla copertura DEM/geologia e area.");
+ if(missing/items.length>.20)throw Error("Copertura DEM insufficiente: oltre il 20% di campioni non disponibili. Nessuna previsione generata.");
+ if(pres.length/thin.size<.70)throw Error("Meno del 70% delle presenze ha covariate valide: controlla copertura e maschera.");
+ const rows=[...pres,...background].map(r=>({env:r.env,y:r.yClass,fold:ecoFold(r.x,r.y)}));
+ gaText("Addestramento e validazione spaziale…");
+ await new Promise(resolve=>setTimeout(resolve,0));check();
+ const cv=ecoSpatialCV(rows,useRock),fitted=ecoFit(rows,useRock);
+ const predictions=background.map(r=>({...r,score:fitted.predict(r.env)})),sorted=predictions.map(r=>r.score).sort((a,b)=>a-b);
+ function percentile(score){let less=0,equal=0;for(const v of sorted){if(v<score)less++;else if(v===score)equal++;}return 100*(less+.5*equal)/sorted.length;}
+ const colors=["#e5e3d6","#cbd9ab","#8bb17c","#4f8d63","#19533d"],labels=["0–20 · molto bassa","20–40 · bassa","40–60 · media","60–80 · alta","80–100 · molto alta"];
+ const features=predictions.map(r=>{const rank=percentile(r.score),i=Math.min(4,Math.floor(rank/20)),x=r.ix*step,y=r.iy*step,ring=[[x,y],[x+step,y],[x+step,y+step],[x,y+step],[x,y]].map(([a,b])=>ecoInverse(a,b));return {type:"Feature",geometry:{type:"Polygon",coordinates:[ring]},properties:{indice_relativo:Math.round(rank*10)/10,classe:labels[i],classe_colore:colors[i],score_modello:Math.round(r.score*10000)/10000,lato_m:step,...r.env}};});
+ const auc=cv.length?cv.reduce((s,f)=>s+f.auc,0)/cv.length:null;
+ const result={type:"FeatureCollection",features,analysis:{operation:"suitability",filters,legend:labels.map((l,i)=>[l,colors[i]]),method:"Balanced ridge logistic presence/background; percentile rank over prediction grid",grid_m:step,thin_m:1000,block_m:20000,folds:cv,auc_mean:auc,presences:pres.length,background:background.length,dem_missing:missing,masked:items.filter(i=>i.masked).length,dem:"Terrarium z12, Horn 3x3",geology:useRock?field:null,coefficients:fitted.coefficients,mean:fitted.mean,sd:fitted.sd,rock_levels:fitted.rocks,lambda:fitted.lambda}};
+ check();const group=addAnalysis("Vocazione ambientale · "+step/1000+" km",result);fitAnalysis(group);setEcoLegend(result.analysis.legend);
+ gaText("Modello esplorativo · "+pres.length+" presenze (da "+fc.features.length+" osservazioni) · "+background.length+" celle di background/previsione\nAUC spaziale: "+(auc===null?"non calcolabile":auc.toFixed(3)+" ("+cv.length+"/4 blocchi-fold validi)")+"\nDEM mancante: "+missing+" · celle/presenze escluse dalla maschera: "+result.analysis.masked+"\nGeologia: "+(useRock?"inclusa ("+field+")":"non inclusa")+"\nIndice percentile relativo al dominio; non probabilità di presenza. Non corretto per lo sforzo di campionamento."+ (cv.length<3?" Validazione debole: interpretare con particolare cautela.":""));
+ }finally{$("ecoModelCancel").disabled=true;}
+}
 
 /* Progetto locale esplicito, non salva osservazioni né token. */
 const projectPrintIds=["unifiedStyle","gisTitle","gisSubtitle","gisAuthor","gisNotes","gisPaper","gisOrientation","gisTheme","gisLegend","gisNorth","gisScale"];
