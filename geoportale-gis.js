@@ -197,25 +197,60 @@ $("gaClear").onclick=()=>{[...analysisGroups.keys()].forEach(removeAnalysis);las
 syncEco();
 
 /* Environmental covariates: only filtered observation points, read-only. */
-let geologyData=null,geologyVector=null,geologySerial=0;
-$("ecoGeologyShow").onclick=()=>{if(!map.hasLayer(geologyLayer))geologyLayer.addTo(map);$("ecoGeologyStatus").textContent="Carta WMS attivata; per l'incrocio serve il vettore geologico.";};
-function clearGeology(){geologySerial++;geologyData=null;if(geologyVector){map.removeLayer(geologyVector);layerControl.removeLayer(geologyVector);geologyVector=null;}$("ecoGeologyField").replaceChildren(new Option("Carica prima il file",""));$("ecoGeologyFile").value="";$("ecoGeologyStatus").textContent="Nessun dato vettoriale caricato.";}
+
+let geologyData=null,geologyVector=null,geologySerial=0,geologySource=null,geologyBounds=null;
+const RAS_GEO_WMS="https://webgis.regione.sardegna.it/geoserver/ows";
+const RAS_GEO_WFS=[["https://webgis2.regione.sardegna.it/geoserver/dbu/ows","dbu:GEOLOGIAAREALI"],["https://webgis.regione.sardegna.it/geoserver/ows","dbu:geologiaareali"]];
+$("ecoGeologyShow").onclick=()=>{if(!map.hasLayer(geologyLayer))geologyLayer.addTo(map);if(!geologyData)$("ecoGeologyStatus").textContent="Carta WMS attiva. Carica gli attributi vettoriali per l'analisi.";};
+$("ecoGeologyLegend").onclick=()=>{const box=$("ecoGeologyLegendBox"),img=$("ecoGeologyLegendImg");box.hidden=!box.hidden;if(!box.hidden&&!img.getAttribute("src")){const u=new URL(RAS_GEO_WMS);for(const [k,v] of Object.entries({SERVICE:"WMS",VERSION:"1.1.1",REQUEST:"GetLegendGraphic",FORMAT:"image/png",LAYER:"dbu:geologiaareali"}))u.searchParams.set(k,v);img.onerror=()=>{$("ecoGeologyStatus").textContent="Legenda WMS non disponibile; consulta la legenda PDF sul geoportale regionale.";};img.src=u.href;}};
+function clearGeology(){geologySerial++;geologyData=null;geologySource=null;geologyBounds=null;if(geologyVector){map.removeLayer(geologyVector);layerControl.removeLayer(geologyVector);geologyVector=null;}$("ecoGeologyField").replaceChildren(new Option("Carica prima il dato",""));$("ecoGeologyFile").value="";$("ecoGeologyStatus").textContent="Nessun dato vettoriale caricato.";}
 $("ecoGeologyClear").onclick=clearGeology;
-$("ecoGeologyFile").onchange=async e=>{
- const file=e.target.files[0];e.target.value="";if(!file||!currentSession)return;const serial=++geologySerial,owner=currentSession.user?.id;
- try{if(file.size>50000000)throw Error("File troppo grande: massimo 50 MB. Ritaglia o semplifica in QGIS.");
+function installGeology(data,source,coverage){
  if(!window.turf)throw Error("Turf non disponibile.");
- const data=JSON.parse(await file.text());if(serial!==geologySerial||currentSession?.user?.id!==owner)return;
  if(data.type!=="FeatureCollection"||!Array.isArray(data.features)||!data.features.length)throw Error("Serve una FeatureCollection GeoJSON.");
  if(data.crs&&!/4326|CRS84/i.test(JSON.stringify(data.crs)))throw Error("Esporta in WGS84 EPSG:4326.");
  const fs=[];for(const f of data.features){if(!["Polygon","MultiPolygon"].includes(f.geometry?.type))continue;const b=turf.bbox(f);if(b.some(x=>!Number.isFinite(x))||b[0]<-180||b[2]>180||b[1]<-90||b[3]>90)throw Error("Coordinate non WGS84.");fs.push({f,b});}
  if(!fs.length)throw Error("Nessun poligono valido.");
  const fields=[...new Set(fs.slice(0,200).flatMap(x=>Object.keys(x.f.properties||{})))].sort();if(!fields.length)throw Error("Il vettore non contiene attributi geologici.");
  const group=L.geoJSON({type:"FeatureCollection",features:fs.map(x=>x.f)},{style:{color:"#776c58",weight:1,fillOpacity:.16,fillColor:"#b49c73"}});
- clearGeology();geologyData=fs;geologyVector=group;layerControl.addOverlay(group,"Geologia vettoriale di lavoro");
- $("ecoGeologyField").replaceChildren(...fields.map(k=>new Option(k,k)));const likely=fields.find(k=>/litolog|substrat|lito|descriz|formaz/i.test(k));if(likely)$("ecoGeologyField").value=likely;
- $("ecoGeologyStatus").textContent=fs.length+" poligoni geologici caricati. Scegli il campo corretto.";
- }catch(err){$("ecoGeologyStatus").textContent=err.message||"Errore importazione.";}
+ clearGeology();geologyData=fs;geologyVector=group;geologySource=source;geologyBounds=coverage;layerControl.addOverlay(group,"Geologia vettoriale di lavoro");
+ $("ecoGeologyField").replaceChildren(new Option("Seleziona il campo della legenda",""),...fields.map(k=>new Option(k,k)));
+ $("ecoGeologyStatus").textContent=fs.length+" poligoni · "+source+". Scegli il codice o la descrizione dell'unità geologica, non un identificativo univoco.";
+}
+$("ecoGeologyFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file||!currentSession)return;const serial=++geologySerial,owner=currentSession.user?.id;try{if(file.size>50000000)throw Error("File troppo grande: massimo 50 MB. Ritaglia o semplifica in QGIS.");const data=JSON.parse(await file.text());if(serial!==geologySerial||currentSession?.user?.id!==owner)return;installGeology(data,"GeoJSON importato",null);}catch(err){$("ecoGeologyStatus").textContent=err.message||"Errore importazione.";}}; 
+$("ecoGeologyField").onchange=()=>{const key=$("ecoGeologyField").value;if(!key||!geologyData)return;const values=new Map();for(const {f} of geologyData){const v=f.properties?.[key];if(v!=null&&String(v).trim())values.set(String(v),(values.get(String(v))||0)+1);}const examples=[...values].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([v,n])=>v+" ("+n+")");$("ecoGeologyStatus").textContent=geologyData.length+" poligoni · "+values.size+" classi distinte. "+examples.join(" · ")+(values.size>geologyData.length*.8?" — Attenzione: il campo sembra un identificativo, non una classe geologica.":"");};
+function geologyStudyBounds(){const area=ecoArea();return area?turf.bbox(turf.feature(area)):[8,38.8,10,41.4];}
+function geologyCovers(bounds){return !geologyBounds||bounds.every((v,i)=>i<2?v>=geologyBounds[i]-1e-8:v<=geologyBounds[i]+1e-8);}
+$("ecoGeologyLoad").onclick=async()=>{
+ if(!currentSession||analysisBusy)return;if(!window.turf)return say("Turf non disponibile.");
+ const serial=++geologySerial,owner=currentSession.user?.id,button=$("ecoGeologyLoad");button.disabled=true;
+ try{
+ const b=geologyStudyBounds(),active=()=>serial===geologySerial&&currentSession?.user?.id===owner;
+ if(b[0]<7||b[2]>11||b[1]<38||b[3]>42)throw Error("Inquadra un’area di studio in Sardegna prima di scaricare la geologia.");
+ let lastError;
+ for(const [url,type] of RAS_GEO_WFS){
+ try{
+ const base={service:"WFS",version:"2.0.0",request:"GetFeature",typeNames:type,srsName:"urn:ogc:def:crs:OGC:1.3:CRS84",bbox:b.join(",")+",urn:ogc:def:crs:OGC:1.3:CRS84"};
+ const req=async params=>{const u=new URL(url);for(const [k,v] of Object.entries({...base,...params}))u.searchParams.set(k,String(v));const r=await fetch(u,{signal:AbortSignal.timeout(45000),credentials:"omit"});if(!r.ok)throw Error("HTTP "+r.status);return r;};
+ $("ecoGeologyStatus").textContent="Verifica numero di poligoni WFS…";
+ const hits=await (await req({resultType:"hits"})).text();if(!active())return;
+ const doc=new DOMParser().parseFromString(hits,"application/xml"),n=doc.documentElement.getAttribute("numberMatched");
+ if(n===null||!/^\d+$/.test(n))throw Error("Il WFS non ha restituito un conteggio verificabile.");
+ const total=Number(n);if(total<1)throw Error("Nessun poligono WFS per questa area.");if(total>15000)throw Error("Oltre 15.000 poligoni: restringi l'area o usa il file regionale.");
+ const features=[],ids=new Set();let bytes=0;
+ for(let offset=0;offset<total;offset+=1000){
+ const response=await req({outputFormat:"application/json",count:Math.min(1000,total-offset),startIndex:offset});const raw=await response.text();bytes+=raw.length;if(bytes>50000000)throw Error("Risposta superiore a 50 MB: restringi l'area.");
+ if(!active())return;const page=JSON.parse(raw);if(!Array.isArray(page.features)||page.features.length!==Math.min(1000,total-offset))throw Error("Pagina WFS incompleta o limitata dal server.");
+ if(page.crs&&!/4326|CRS84/i.test(JSON.stringify(page.crs)))throw Error("Il WFS non ha restituito coordinate geografiche.");
+ for(const f of page.features){if(f.id==null||ids.has(String(f.id)))throw Error("Identificativi WFS mancanti o duplicati: download non verificabile.");ids.add(String(f.id));features.push(f);}
+ $("ecoGeologyStatus").textContent="Geologia WFS: "+features.length+"/"+total+" poligoni.";
+ }
+ if(features.length!==total)throw Error("Download incompleto.");if(!active())return;
+ installGeology({type:"FeatureCollection",features},"WFS Regione Sardegna · dbu:geologiaareali",b);return;
+ }catch(e){if(!active())return;lastError=e;}
+ }
+ throw Error((lastError?.message||"WFS non accessibile")+". Il download non è stato utilizzato; prova il GeoJSON ufficiale.");
+ }catch(e){if(serial===geologySerial)$("ecoGeologyStatus").textContent=e.message||"Errore WFS.";}finally{button.disabled=false;}
 };
 function rockAt(lon,lat,field){if(!geologyData||!field)return {value:null,status:"non_caricata"};const p=turf.point([lon,lat]);const vals=new Set();let matched=false;for(const {f,b} of geologyData){if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])continue;if(turf.booleanPointInPolygon(p,f)){matched=true;const v=f.properties?.[field];if(v!==null&&v!==undefined&&String(v).trim())vals.add(String(v));}}return {value:vals.size===1?[...vals][0]:null,status:vals.size>1?"sovrapposizione_ambigua":vals.size===1?"ok":matched?"attributo_mancante":"fuori_copertura"};}
 function terrainSampler(z=13){
@@ -228,7 +263,7 @@ function terrainSampler(z=13){
  return {quota_m:Math.round(a[4]*10)/10,pendenza_deg:Math.round(slope*10)/10,esposizione_deg:aspect===null?null:Math.round(aspect*10)/10,esposizione_classe:aspect===null?"Pianeggiante":["N","NE","E","SE","S","SO","O","NO"][Math.floor((aspect+22.5)/45)%8],dem_passo_m:Math.round(d*10)/10};};
 }
 async function environmentAnalysis(fc,filters,owner,epoch){
- const sampler=terrainSampler(),field=$("ecoGeologyField").value,features=fc.features;let next=0,done=0,failed=0,geol=0;
+ const sampler=terrainSampler(),field=$("ecoGeologyField").value,features=fc.features;if(geologyData&&field&&geologyBounds&&!geologyCovers(filters.area?turf.bbox(turf.feature(filters.area)):[8,38.8,10,41.4]))throw Error("La geologia WFS caricata non copre l’area selezionata: ricaricala.");let next=0,done=0,failed=0,geol=0;
  if(features.length>2000)throw Error("Campiona al massimo 2000 osservazioni per elaborazione; restringi i filtri.");
  const workers=Array.from({length:Math.min(5,features.length)},async()=>{while(next<features.length&&epoch===analysisEpoch&&currentSession?.user?.id===owner){const i=next++,f=features[i],p=f.properties,[lon,lat]=f.geometry.coordinates;try{Object.assign(p,await sampler(lon,lat));p.dem_stato="ok";}catch(e){Object.assign(p,{quota_m:null,pendenza_deg:null,esposizione_deg:null,esposizione_classe:null,dem_passo_m:null,dem_stato:"non_disponibile"});failed++;}
  try{const r=rockAt(lon,lat,field);p.substrato_geologico=r.value;p.geologia_stato=r.status;if(r.value!==null)geol++;}catch(e){p.substrato_geologico=null;p.geologia_stato="errore";}
@@ -237,7 +272,7 @@ async function environmentAnalysis(fc,filters,owner,epoch){
  const valid=features.filter(f=>Number.isFinite(f.properties.quota_m));const median=a=>{const s=a.filter(Number.isFinite).sort((a,b)=>a-b),i=Math.floor(s.length/2);return s.length?(s.length%2?s[i]:(s[i-1]+s[i])/2):null;};
  const counts=new Map(),legend=new Map();for(const f of features){const p=f.properties,z=p.quota_m;const k=z===null?"DEM non disponibile":z<300?"< 300 m":z<600?"300–599 m":z<900?"600–899 m":z<1200?"900–1199 m":"≥ 1200 m";const color={"DEM non disponibile":"#9ca3af","< 300 m":"#a9c999","300–599 m":"#6a9f75","600–899 m":"#d6a64c","900–1199 m":"#b97755","≥ 1200 m":"#815269"}[k];p.classe_colore=color;legend.set(k,color);const asp=p.esposizione_classe;if(asp)counts.set(asp,(counts.get(asp)||0)+1);}
  const q=median(valid.map(f=>f.properties.quota_m)),sl=median(valid.map(f=>f.properties.pendenza_deg)),rocks=new Map();for(const f of features){const v=f.properties.substrato_geologico;if(v!==null)rocks.set(v,(rocks.get(v)||0)+1);}
- fc.analysis={operation:"environment",filters,dem:"AWS Terrain Tiles Terrarium z13; Horn 3x3",geology_field:field||null,legend:[...legend]};const name="Caratteristiche ambientali";const group=addAnalysis(name,fc);fitAnalysis(group);setEcoLegend([...legend]);
+ fc.analysis={operation:"environment",filters,dem:"AWS Terrain Tiles Terrarium z13; Horn 3x3",geology_field:field||null,geology_source:field?geologySource:null,legend:[...legend]};const name="Caratteristiche ambientali";const group=addAnalysis(name,fc);fitAnalysis(group);setEcoLegend([...legend]);
  gaText(features.length+" osservazioni · DEM valido "+valid.length+" · DEM mancante "+failed+"\nQuota mediana: "+(q===null?"n.d.":q.toFixed(1)+" m")+"\nPendenza mediana: "+(sl===null?"n.d.":sl.toFixed(1)+"°")+"\nEsposizioni: "+([...counts].map(([k,v])=>k+" "+v).join(" · ")||"n.d.")+"\nSubstrato associato: "+geol+"/"+features.length+(rocks.size?"\n"+[...rocks].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+": "+v).join("\n"):""));
 }
 $("btnLogout").addEventListener("click",clearGeology);
@@ -271,11 +306,11 @@ async function suitabilityAnalysis(fc,filters,owner,epoch){
  const check=()=>{if(!active())throw Error("Modello interrotto.");};
  const step=Number($("ecoModelStep").value),useRock=$("ecoModelRock").checked,field=$("ecoGeologyField").value;
  if(![1000,3000,5000].includes(step))throw Error("Passo griglia non valido.");
- if(useRock&&(!geologyData||!field))throw Error("Carica la geologia vettoriale e scegli il campo del substrato.");
+ if(useRock&&(!geologyData||!field))throw Error("Carica la geologia WFS o GeoJSON e scegli il campo del substrato.");
  if(!window.turf)throw Error("Turf non disponibile.");
  // The regional default bounds contain the island, not a purported precise coastline.
  const region=filters.area||{type:"Polygon",coordinates:[[[8,38.8],[10,38.8],[10,41.4],[8,41.4],[8,38.8]]]};
- const domain=turf.feature(region),bounds=turf.bbox(domain),lo=ecoProject(bounds[0],bounds[1]),hi=ecoProject(bounds[2],bounds[3]);
+ const domain=turf.feature(region),bounds=turf.bbox(domain);if(useRock&&!geologyCovers(bounds))throw Error("La geologia WFS caricata non copre il dominio: ricaricala.");const lo=ecoProject(bounds[0],bounds[1]),hi=ecoProject(bounds[2],bounds[3]);
  const minX=Math.floor(lo[0]/step),maxX=Math.floor(hi[0]/step),minY=Math.floor(lo[1]/step),maxY=Math.floor(hi[1]/step);
  if((maxX-minX+1)*(maxY-minY+1)>2500)throw Error("Area troppo ampia per questo passo. Usa 5 km o ritaglia l'area di studio.");
  const grid=[];for(let iy=minY;iy<=maxY;iy++)for(let ix=minX;ix<=maxX;ix++){const x=(ix+.5)*step,y=(iy+.5)*step,coord=ecoInverse(x,y);if(turf.booleanPointInPolygon(turf.point(coord),domain))grid.push({x,y,ix,iy,coord,yClass:0});}
@@ -297,7 +332,7 @@ async function suitabilityAnalysis(fc,filters,owner,epoch){
  const colors=["#e5e3d6","#cbd9ab","#8bb17c","#4f8d63","#19533d"],labels=["0–20 · molto bassa","20–40 · bassa","40–60 · media","60–80 · alta","80–100 · molto alta"];
  const features=predictions.map(r=>{const rank=percentile(r.score),i=Math.min(4,Math.floor(rank/20)),x=r.ix*step,y=r.iy*step,ring=[[x,y],[x+step,y],[x+step,y+step],[x,y+step],[x,y]].map(([a,b])=>ecoInverse(a,b));return {type:"Feature",geometry:{type:"Polygon",coordinates:[ring]},properties:{indice_relativo:Math.round(rank*10)/10,classe:labels[i],classe_colore:colors[i],score_modello:Math.round(r.score*10000)/10000,lato_m:step,...r.env}};});
  const auc=cv.length?cv.reduce((s,f)=>s+f.auc,0)/cv.length:null;
- const result={type:"FeatureCollection",features,analysis:{operation:"suitability",filters,legend:labels.map((l,i)=>[l,colors[i]]),method:"Balanced ridge logistic presence/background; percentile rank over prediction grid",grid_m:step,thin_m:1000,block_m:20000,folds:cv,auc_mean:auc,presences:pres.length,background:background.length,dem_missing:missing,masked:items.filter(i=>i.masked).length,dem:"Terrarium z12, Horn 3x3",geology:useRock?field:null,coefficients:fitted.coefficients,mean:fitted.mean,sd:fitted.sd,rock_levels:fitted.rocks,lambda:fitted.lambda}};
+ const result={type:"FeatureCollection",features,analysis:{operation:"suitability",filters,legend:labels.map((l,i)=>[l,colors[i]]),method:"Balanced ridge logistic presence/background; percentile rank over prediction grid",grid_m:step,thin_m:1000,block_m:20000,folds:cv,auc_mean:auc,presences:pres.length,background:background.length,dem_missing:missing,masked:items.filter(i=>i.masked).length,dem:"Terrarium z12, Horn 3x3",geology:useRock?field:null,geology_source:useRock?geologySource:null,coefficients:fitted.coefficients,mean:fitted.mean,sd:fitted.sd,rock_levels:fitted.rocks,lambda:fitted.lambda}};
  check();const group=addAnalysis("Vocazione ambientale · "+step/1000+" km",result);fitAnalysis(group);setEcoLegend(result.analysis.legend);
  gaText("Modello esplorativo · "+pres.length+" presenze (da "+fc.features.length+" osservazioni) · "+background.length+" celle di background/previsione\nAUC spaziale: "+(auc===null?"non calcolabile":auc.toFixed(3)+" ("+cv.length+"/4 blocchi-fold validi)")+"\nDEM mancante: "+missing+" · celle/presenze escluse dalla maschera: "+result.analysis.masked+"\nGeologia: "+(useRock?"inclusa ("+field+")":"non inclusa")+"\nIndice percentile relativo al dominio; non probabilità di presenza. Non corretto per lo sforzo di campionamento."+ (cv.length<3?" Validazione debole: interpretare con particolare cautela.":""));
  }finally{$("ecoModelCancel").disabled=true;}
