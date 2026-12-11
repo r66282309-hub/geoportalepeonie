@@ -925,7 +925,7 @@
   </style>
 <link rel="stylesheet" href="geoportale.css">
 <link rel="stylesheet" href="geoportale-atlas.css?v=1">
-<link rel="stylesheet" href="geoportale-gis.css?v=6">
+<link rel="stylesheet" href="geoportale-gis.css?v=7">
 </head>
 
 <body class="peonie-map">
@@ -1004,7 +1004,7 @@
   </section>
   <section data-gis-page="analysis" hidden>
 <h3>Analisi delle peonie</h3><div class="ga-server-note"><strong>Segnalazioni</strong> · vista PostGIS<br>Calcoli metrici EPSG:32632 · <span id="ecoTotal">0</span> osservazioni disponibili</div>
-<label>Analisi<select id="ecoOp"><option value="grid">Griglia di distribuzione</option><option value="clusters">Concentrazioni · DBSCAN</option><option value="buffer">Aree prossime alle segnalazioni</option><option value="nearest">Distanza dal punto più vicino</option><option value="hull">Inviluppo delle osservazioni</option><option value="compare">Confronto fra fonti per cella</option><option value="extract">Estrazione segnalazioni</option><option value="zonal">Statistiche dell’area di studio</option></select></label><p class="gis-hint" id="ecoExplain"></p>
+<label>Analisi<select id="ecoOp"><option value="grid">Griglia di distribuzione</option><option value="clusters">Concentrazioni · DBSCAN</option><option value="buffer">Aree prossime alle segnalazioni</option><option value="nearest">Distanza dal punto più vicino</option><option value="hull">Inviluppo delle osservazioni</option><option value="compare">Confronto fra fonti per cella</option><option value="extract">Estrazione segnalazioni</option><option value="zonal">Statistiche dell’area di studio</option><option value="environment">Caratteristiche ambientali delle segnalazioni</option></select></label><p class="gis-hint" id="ecoExplain"></p>
 <details open class="eco-filters"><summary>Filtri della vista</summary>
 <label>Fonte<select id="gaSource"><option value="all">Tutte le fonti</option><option value="app">APP</option><option value="storica">Storiche</option><option value="rilievo">Rilievi</option><option value="bibliografia">Bibliografia</option></select></label>
 <label>Specie<select id="ecoSpecies"><option value="all">Tutte le specie</option><option value="unknown">Non determinata</option></select></label>
@@ -1016,7 +1016,7 @@
 <div id="ecoDistance"><label><span id="ecoDistanceLabel">Lato cella (m)</span><input id="gaGridSize" type="number" min="100" max="50000" step="100" value="1000"></label></div>
 <div id="ecoCluster" hidden><label>Minimo punti per gruppo<input id="ecoMin" type="number" min="2" max="100" value="3"></label></div>
 <div id="ecoReference" hidden><label>Fonte di riferimento<select id="ecoRef"><option value="bibliografia">Bibliografia</option><option value="storica">Storiche</option><option value="app">APP</option><option value="rilievo">Rilievi</option></select></label><p class="gis-hint">Confronta la fonte di riferimento con la fonte selezionata (o tutte le altre).</p></div>
-<button id="gaRun" class="gis-wide gis-primary">Esegui analisi</button>
+<div id="ecoEnvironment" hidden><h3>Variabili ambientali</h3><p class="gis-hint">Quota, pendenza ed esposizione dal DEM Terrarium (zoom 13, passo a terra circa 15 m in Sardegna; risoluzione effettiva del dato sorgente variabile). Pendenza e orientamento derivati dai pixel vicini.</p><button id="ecoGeologyShow" class="gis-wide">Mostra carta geologica regionale</button><details class="eco-filters"><summary>Substrato geologico vettoriale (facoltativo)</summary><p class="gis-hint">Il WMS è una carta di sfondo. Per associare la geologia alle osservazioni carica un GeoJSON poligonale WGS84 derivato dalla stessa carta regionale.</p><label>GeoJSON geologico<input id="ecoGeologyFile" type="file" accept=".geojson,.json,application/geo+json"></label><label>Attributo del substrato<select id="ecoGeologyField"><option value="">Carica prima il file</option></select></label><div id="ecoGeologyStatus" role="status" class="gis-hint">Nessun dato vettoriale caricato.</div><button id="ecoGeologyClear" class="gis-wide">Rimuovi geologia vettoriale</button></details><p class="gis-hint">Risultati descrittivi, non probabilità di presenza. I dati mancanti vengono lasciati nulli.</p></div><button id="gaRun" class="gis-wide gis-primary">Esegui analisi</button>
 <h3>Risultato</h3><div id="gaResults" class="ga-results" role="status" aria-live="polite">Scegli un’analisi per iniziare.</div><div id="ecoLegend"></div>
 <button id="gaFitResult" class="gis-wide" disabled>Inquadra ultimo risultato</button><button id="gaViewResult" class="gis-wide" disabled>Tabella ultimo risultato</button>
 <div class="gis-grid"><button id="gaExport">Esporta GeoJSON</button><button id="gaClear">Pulisci analisi</button></div>
@@ -1486,6 +1486,8 @@
 
     map.on("zoomend", refreshHeatLayerByZoom);
 
+    // Stesso servizio geologico utilizzato in Atlante; spento all'avvio.
+    const geologyLayer=L.tileLayer.wms("https://webgis.regione.sardegna.it/geoserver/ows",{layers:"dbu:geologiaareali",format:"image/png",transparent:true,opacity:.65,version:"1.1.1",crossOrigin:true,attribution:"Regione Autonoma della Sardegna · Geologia"});
     const layerControl = L.control.layers(
       {
         "Topografica": topoBase,
@@ -1493,7 +1495,8 @@
       },
       {
         "Densità segnalazioni": heatLayer,
-        "Segnalazioni": layer
+        "Segnalazioni": layer,
+        "Geologia · Regione Sardegna": geologyLayer
       },
       { collapsed: true }
     ).addTo(map);
@@ -2864,6 +2867,6 @@
     });
   </script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
-<script src="geoportale-gis.js?v=6"></script>
+<script src="geoportale-gis.js?v=7"></script>
 </body>
 </html>

@@ -130,7 +130,8 @@ const ecoMeta={
  hull:["Inviluppo delle osservazioni","Inviluppo convesso dei punti filtrati. Non è un areale biologico né una stima IUCN formale.",null],
  compare:["Confronto delle fonti","Celle con osservazioni della fonte di riferimento, delle altre o di entrambe. Una cella senza osservazioni non implica assenza.","Lato cella (m)"],
  extract:["Estrazione segnalazioni","Restituisce tutti i punti della vista che rispettano i filtri.",null],
- zonal:["Statistiche di zona","Conta le segnalazioni nell’area, con densità per km² e ripartizione delle fonti.",null]
+ zonal:["Statistiche di zona","Conta le segnalazioni nell’area, con densità per km² e ripartizione delle fonti.",null],
+ environment:["Caratteristiche ambientali","Campiona quota, pendenza, esposizione e, se disponibile, substrato geologico nei punti della vista.",null]
 };
 function gaText(t){$("gaResults").textContent=t;}
 function refreshAnalysis(){
@@ -139,7 +140,7 @@ function refreshAnalysis(){
  $("ecoTotal").textContent=String(allSegnalazioni.length);
 }
 map.on("segnalazioni:loaded",refreshAnalysis);
-function syncEco(){const op=$("ecoOp").value,m=ecoMeta[op];$("ecoExplain").textContent=m[1];$("ecoDistance").hidden=!m[2];if(m[2])$("ecoDistanceLabel").textContent=m[2];$("ecoCluster").hidden=op!=="clusters";$("ecoReference").hidden=op!=="compare";$("ecoArea").hidden=$("ecoExtent").value!=="drawn";}
+function syncEco(){const op=$("ecoOp").value,m=ecoMeta[op];$("ecoExplain").textContent=m[1];$("ecoDistance").hidden=!m[2];if(m[2])$("ecoDistanceLabel").textContent=m[2];$("ecoCluster").hidden=op!=="clusters";$("ecoReference").hidden=op!=="compare";$("ecoArea").hidden=$("ecoExtent").value!=="drawn";$("ecoEnvironment").hidden=op!=="environment";}
 $("ecoOp").onchange=syncEco;$("ecoExtent").onchange=syncEco;
 for(const [id,kind] of [["gaDrawArea","polygon"],["gaDrawRect","rectangle"]])$(id).onclick=()=>{start(kind);analysisDrawing=true;};
 function ecoArea(){const scope=$("ecoExtent").value;if(scope==="all")return null;if(scope==="drawn"){const l=work.getLayers().find(l=>String(L.stamp(l))===$("gaA").value);if(!l)throw Error("Disegna o scegli un’area di studio.");return geometryFeature(l).geometry;}const b=map.getBounds();return {type:"Polygon",coordinates:[[[b.getWest(),b.getSouth()],[b.getEast(),b.getSouth()],[b.getEast(),b.getNorth()],[b.getWest(),b.getNorth()],[b.getWest(),b.getSouth()]]]};}
@@ -165,10 +166,11 @@ $("gaRun").onclick=gaGuard(async(owner,epoch)=>{
  if(!Number.isInteger(distance)||distance<100||distance>50000)throw Error("Distanza da 100 a 50000 metri.");
  if(!Number.isInteger(minpts)||minpts<2||minpts>100)throw Error("Minimo punti da 2 a 100.");
  gaText("Elaborazione PostGIS in corso…");setEcoLegend([]);
- const {data:fc,error}=await sb.rpc("peonie_gis_ecology",{p_operation:op,p_source:source,p_species:$("ecoSpecies").value,p_certain:$("ecoCertain").checked,p_year_min:from,p_year_max:to,p_area:area,p_distance:distance,p_minpts:minpts,p_reference:reference});
+ const {data:fc,error}=await sb.rpc("peonie_gis_ecology",{p_operation:op==="environment"?"extract":op,p_source:source,p_species:$("ecoSpecies").value,p_certain:$("ecoCertain").checked,p_year_min:from,p_year_max:to,p_area:area,p_distance:distance,p_minpts:minpts,p_reference:reference});
  if(epoch!==analysisEpoch||currentSession?.user?.id!==owner)return;
  if(error)throw Error(error.message||"Errore PostGIS");if(!fc||!Array.isArray(fc.features))throw Error("Risposta PostGIS non valida.");
  if(!fc.features.length){gaText("Nessun risultato per questi filtri.");return;}
+ if(op==="environment"){await environmentAnalysis(fc,{source,species:$("ecoSpecies").value,from,to,area,certain:$("ecoCertain").checked},owner,epoch);return;}
  let summary=fc.totale+" osservazioni filtrate",legend=new Map();
  const palette=["#f1e4c4","#e9ac78","#c97955","#9f4160","#652747"],clusterColors=["#287271","#d58f42","#6b5ca5","#bd5570","#4778a6","#b57343","#6e923a","#ad658c","#477e7c","#6b81b2","#bb7e9f","#8d7740","#914c47"];
  for(const f of fc.features){const p=f.properties;let color="#b97755",label=ecoMeta[op][0];
@@ -191,11 +193,59 @@ $("gaRun").onclick=gaGuard(async(owner,epoch)=>{
 $("gaExport").onclick=gaGuard(()=>{const data=analysisResults.get(lastResult);if(!data)throw Error("Nessun risultato da esportare.");download("analisi_peonie.geojson",JSON.stringify(data,null,2),"application/geo+json");});
 $("gaClear").onclick=()=>{[...analysisGroups.keys()].forEach(removeAnalysis);lastResult=null;$("gaFitResult").disabled=true;$("gaViewResult").disabled=true;gaText("Analisi rimosse.");setEcoLegend([]);};
 syncEco();
+
+/* Environmental covariates: only filtered observation points, read-only. */
+let geologyData=null,geologyVector=null,geologySerial=0;
+$("ecoGeologyShow").onclick=()=>{if(!map.hasLayer(geologyLayer))geologyLayer.addTo(map);$("ecoGeologyStatus").textContent="Carta WMS attivata; per l'incrocio serve il vettore geologico.";};
+function clearGeology(){geologySerial++;geologyData=null;if(geologyVector){map.removeLayer(geologyVector);layerControl.removeLayer(geologyVector);geologyVector=null;}$("ecoGeologyField").replaceChildren(new Option("Carica prima il file",""));$("ecoGeologyFile").value="";$("ecoGeologyStatus").textContent="Nessun dato vettoriale caricato.";}
+$("ecoGeologyClear").onclick=clearGeology;
+$("ecoGeologyFile").onchange=async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file||!currentSession)return;const serial=++geologySerial,owner=currentSession.user?.id;
+ try{if(file.size>50000000)throw Error("File troppo grande: massimo 50 MB. Ritaglia o semplifica in QGIS.");
+ if(!window.turf)throw Error("Turf non disponibile.");
+ const data=JSON.parse(await file.text());if(serial!==geologySerial||currentSession?.user?.id!==owner)return;
+ if(data.type!=="FeatureCollection"||!Array.isArray(data.features)||!data.features.length)throw Error("Serve una FeatureCollection GeoJSON.");
+ if(data.crs&&!/4326|CRS84/i.test(JSON.stringify(data.crs)))throw Error("Esporta in WGS84 EPSG:4326.");
+ const fs=[];for(const f of data.features){if(!["Polygon","MultiPolygon"].includes(f.geometry?.type))continue;const b=turf.bbox(f);if(b.some(x=>!Number.isFinite(x))||b[0]<-180||b[2]>180||b[1]<-90||b[3]>90)throw Error("Coordinate non WGS84.");fs.push({f,b});}
+ if(!fs.length)throw Error("Nessun poligono valido.");
+ const fields=[...new Set(fs.slice(0,200).flatMap(x=>Object.keys(x.f.properties||{})))].sort();if(!fields.length)throw Error("Il vettore non contiene attributi geologici.");
+ const group=L.geoJSON({type:"FeatureCollection",features:fs.map(x=>x.f)},{style:{color:"#776c58",weight:1,fillOpacity:.16,fillColor:"#b49c73"}});
+ clearGeology();geologyData=fs;geologyVector=group;layerControl.addOverlay(group,"Geologia vettoriale di lavoro");
+ $("ecoGeologyField").replaceChildren(...fields.map(k=>new Option(k,k)));const likely=fields.find(k=>/litolog|substrat|lito|descriz|formaz/i.test(k));if(likely)$("ecoGeologyField").value=likely;
+ $("ecoGeologyStatus").textContent=fs.length+" poligoni geologici caricati. Scegli il campo corretto.";
+ }catch(err){$("ecoGeologyStatus").textContent=err.message||"Errore importazione.";}
+};
+function rockAt(lon,lat,field){if(!geologyData||!field)return {value:null,status:"non_caricata"};const p=turf.point([lon,lat]);const vals=new Set();let matched=false;for(const {f,b} of geologyData){if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])continue;if(turf.booleanPointInPolygon(p,f)){matched=true;const v=f.properties?.[field];if(v!==null&&v!==undefined&&String(v).trim())vals.add(String(v));}}return {value:vals.size===1?[...vals][0]:null,status:vals.size>1?"sovrapposizione_ambigua":vals.size===1?"ok":matched?"attributo_mancante":"fuori_copertura"};}
+function terrainSampler(){
+ const z=13,n=2**z,size=256,world=n*size,cache=new Map();
+ async function pixel(x,y){const tx=((Math.floor(x/size)%n)+n)%n,ty=Math.floor(y/size);if(ty<0||ty>=n)throw Error("Fuori copertura DEM.");const key=tx+"/"+ty;
+ if(!cache.has(key))cache.set(key,(async()=>{const r=await fetch("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"+z+"/"+key+".png",{signal:AbortSignal.timeout(20000),credentials:"omit"});if(!r.ok)throw Error("DEM HTTP "+r.status);const bm=await createImageBitmap(await r.blob());const canvas=document.createElement("canvas");canvas.width=bm.width;canvas.height=bm.height;const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(bm,0,0);bm.close();if(canvas.width!==size||canvas.height!==size)throw Error("Dimensione tessera DEM inattesa.");return ctx.getImageData(0,0,size,size).data;})());
+ const bytes=await cache.get(key),i=4*((((y%size)+size)%size)*size+((x%size)+size)%size);if(bytes[i+3]===0)throw Error("NoData DEM");return bytes[i]*256+bytes[i+1]+bytes[i+2]/256-32768;}
+ return async(lon,lat)=>{if(!Number.isFinite(lon)||!Number.isFinite(lat)||Math.abs(lat)>85)throw Error("Coordinate non valide.");const x=Math.floor((lon+180)/360*world),y=Math.floor((1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*world);const d=2*Math.PI*6378137*Math.cos(lat*Math.PI/180)/world;
+ const a=await Promise.all([-1,0,1].flatMap(dy=>[-1,0,1].map(dx=>pixel(x+dx,y+dy))));const east=((a[2]+2*a[5]+a[8])-(a[0]+2*a[3]+a[6]))/(8*d),north=((a[0]+2*a[1]+a[2])-(a[6]+2*a[7]+a[8]))/(8*d),slope=Math.atan(Math.hypot(east,north))*180/Math.PI,aspect=slope<.5?null:(Math.atan2(-east,-north)*180/Math.PI+360)%360;
+ return {quota_m:Math.round(a[4]*10)/10,pendenza_deg:Math.round(slope*10)/10,esposizione_deg:aspect===null?null:Math.round(aspect*10)/10,esposizione_classe:aspect===null?"Pianeggiante":["N","NE","E","SE","S","SO","O","NO"][Math.floor((aspect+22.5)/45)%8],dem_passo_m:Math.round(d*10)/10};};
+}
+async function environmentAnalysis(fc,filters,owner,epoch){
+ const sampler=terrainSampler(),field=$("ecoGeologyField").value,features=fc.features;let next=0,done=0,failed=0,geol=0;
+ if(features.length>2000)throw Error("Campiona al massimo 2000 osservazioni per elaborazione; restringi i filtri.");
+ const workers=Array.from({length:Math.min(5,features.length)},async()=>{while(next<features.length&&epoch===analysisEpoch&&currentSession?.user?.id===owner){const i=next++,f=features[i],p=f.properties,[lon,lat]=f.geometry.coordinates;try{Object.assign(p,await sampler(lon,lat));p.dem_stato="ok";}catch(e){Object.assign(p,{quota_m:null,pendenza_deg:null,esposizione_deg:null,esposizione_classe:null,dem_passo_m:null,dem_stato:"non_disponibile"});failed++;}
+ try{const r=rockAt(lon,lat,field);p.substrato_geologico=r.value;p.geologia_stato=r.status;if(r.value!==null)geol++;}catch(e){p.substrato_geologico=null;p.geologia_stato="errore";}
+ done++;if(epoch===analysisEpoch&&currentSession?.user?.id===owner)gaText("Campionamento DEM e geologia: "+done+"/"+features.length);}});
+ await Promise.all(workers);if(epoch!==analysisEpoch||currentSession?.user?.id!==owner)return;
+ const valid=features.filter(f=>Number.isFinite(f.properties.quota_m));const median=a=>{const s=a.filter(Number.isFinite).sort((a,b)=>a-b),i=Math.floor(s.length/2);return s.length?(s.length%2?s[i]:(s[i-1]+s[i])/2):null;};
+ const counts=new Map(),legend=new Map();for(const f of features){const p=f.properties,z=p.quota_m;const k=z===null?"DEM non disponibile":z<300?"< 300 m":z<600?"300–599 m":z<900?"600–899 m":z<1200?"900–1199 m":"≥ 1200 m";const color={"DEM non disponibile":"#9ca3af","< 300 m":"#a9c999","300–599 m":"#6a9f75","600–899 m":"#d6a64c","900–1199 m":"#b97755","≥ 1200 m":"#815269"}[k];p.classe_colore=color;legend.set(k,color);const asp=p.esposizione_classe;if(asp)counts.set(asp,(counts.get(asp)||0)+1);}
+ const q=median(valid.map(f=>f.properties.quota_m)),sl=median(valid.map(f=>f.properties.pendenza_deg)),rocks=new Map();for(const f of features){const v=f.properties.substrato_geologico;if(v!==null)rocks.set(v,(rocks.get(v)||0)+1);}
+ fc.analysis={operation:"environment",filters,dem:"AWS Terrain Tiles Terrarium z13; Horn 3x3",geology_field:field||null,legend:[...legend]};const name="Caratteristiche ambientali";const group=addAnalysis(name,fc);fitAnalysis(group);setEcoLegend([...legend]);
+ gaText(features.length+" osservazioni · DEM valido "+valid.length+" · DEM mancante "+failed+"\nQuota mediana: "+(q===null?"n.d.":q.toFixed(1)+" m")+"\nPendenza mediana: "+(sl===null?"n.d.":sl.toFixed(1)+"°")+"\nEsposizioni: "+([...counts].map(([k,v])=>k+" "+v).join(" · ")||"n.d.")+"\nSubstrato associato: "+geol+"/"+features.length+(rocks.size?"\n"+[...rocks].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+": "+v).join("\n"):""));
+}
+$("btnLogout").addEventListener("click",clearGeology);
+sb.auth.onAuthStateChange((_e,s)=>{if(!s)clearGeology();});
+
 /* Progetto locale esplicito, non salva osservazioni né token. */
 const projectPrintIds=["unifiedStyle","gisTitle","gisSubtitle","gisAuthor","gisNotes","gisPaper","gisOrientation","gisTheme","gisLegend","gisNorth","gisScale"];
 function safeStyle(l){const o=l.options||{};return Object.fromEntries(["color","fillColor","opacity","fillOpacity","weight","radius"].filter(k=>o[k]!=null).map(k=>[k,o[k]]));}
 function plainFeature(l){const f=geometryFeature(l);return {feature:f,name:l._gisName||"Geometria",style:safeStyle(l)};}
-$("gaSaveProject").onclick=gaGuard(()=>{const known=new Set([layer,historicLayer,rilieviLayer,heatLayer,selection,work,...analysisGroups.values(),...importedLayerGroups.values()]);const temporary=names().filter(e=>e.overlay&&!known.has(e.layer)).map(e=>{const l=e.layer;if(l instanceof L.TileLayer.WMS)return {name:e.name,kind:"wms",url:l._url,params:{layers:l.wmsParams.layers,styles:l.wmsParams.styles,format:l.wmsParams.format,transparent:l.wmsParams.transparent,version:l.wmsParams.version},visible:map.hasLayer(l)};if(l.toGeoJSON)return {name:e.name,kind:"geojson",data:l.toGeoJSON(),visible:map.hasLayer(l)};return null;}).filter(Boolean);if(temporary.some(x=>x.kind==="wms"&&(()=>{try{const u=new URL(x.url);return !!(u.username||u.password||[...u.searchParams.keys()].some(k=>/token|key|auth|password|signature/i.test(k)));}catch(e){return true;}})()))throw Error("Un URL WMS contiene possibili credenziali: rimuovilo prima di salvare il progetto.");const project={schema:"peonie-gis",version:1,view:{center:[map.getCenter().lat,map.getCenter().lng],zoom:map.getZoom()},layers:names().map(e=>({name:e.name,visible:map.hasLayer(e.layer),opacity:opacityCache.get(e.layer)??e.layer.options?.opacity??1})),drawings:work.getLayers().map(plainFeature),analyses:[...analysisResults].map(([name,data])=>({name,data})),temporary,print:Object.fromEntries(projectPrintIds.map(id=>[id,$(id).type==="checkbox"?$(id).checked:$(id).value])),layout:layoutOffsets};download("progetto_peonie.json",JSON.stringify(project,null,2),"application/json");});
+$("gaSaveProject").onclick=gaGuard(()=>{const known=new Set([layer,historicLayer,rilieviLayer,heatLayer,geologyLayer,selection,work,...analysisGroups.values(),...importedLayerGroups.values()]);const temporary=names().filter(e=>e.overlay&&!known.has(e.layer)).map(e=>{const l=e.layer;if(l instanceof L.TileLayer.WMS)return {name:e.name,kind:"wms",url:l._url,params:{layers:l.wmsParams.layers,styles:l.wmsParams.styles,format:l.wmsParams.format,transparent:l.wmsParams.transparent,version:l.wmsParams.version},visible:map.hasLayer(l)};if(l.toGeoJSON)return {name:e.name,kind:"geojson",data:l.toGeoJSON(),visible:map.hasLayer(l)};return null;}).filter(Boolean);if(temporary.some(x=>x.kind==="wms"&&(()=>{try{const u=new URL(x.url);return !!(u.username||u.password||[...u.searchParams.keys()].some(k=>/token|key|auth|password|signature/i.test(k)));}catch(e){return true;}})()))throw Error("Un URL WMS contiene possibili credenziali: rimuovilo prima di salvare il progetto.");const project={schema:"peonie-gis",version:1,view:{center:[map.getCenter().lat,map.getCenter().lng],zoom:map.getZoom()},layers:names().map(e=>({name:e.name,visible:map.hasLayer(e.layer),opacity:opacityCache.get(e.layer)??e.layer.options?.opacity??1})),drawings:work.getLayers().map(plainFeature),analyses:[...analysisResults].map(([name,data])=>({name,data})),temporary,print:Object.fromEntries(projectPrintIds.map(id=>[id,$(id).type==="checkbox"?$(id).checked:$(id).value])),layout:layoutOffsets};download("progetto_peonie.json",JSON.stringify(project,null,2),"application/json");});
 $("gaOpenProject").onclick=()=>$("gaProjectFile").click();
 const restored=new Map();
 $("gaProjectFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file||!currentSession)return;try{if(file.size>30000000)throw Error("Progetto troppo grande.");const p=JSON.parse(await file.text());if(p.schema!=="peonie-gis"||p.version!==1||!Array.isArray(p.drawings)||!Array.isArray(p.analyses)||!Array.isArray(p.temporary)||!Array.isArray(p.layers))throw Error("Formato progetto non riconosciuto.");if(!confirm("Sostituire disegni e risultati locali con quelli del progetto?"))return;const newShapes=[];for(const x of p.drawings){let l;if(x.feature?.properties?.radius_m>0&&Number.isFinite(x.feature.properties.center_lat)&&Number.isFinite(x.feature.properties.center_lon)){const a=x.feature.properties;l=L.circle([a.center_lat,a.center_lon],{radius:a.radius_m,...x.style});}else{const g=L.geoJSON(x.feature,{style:x.style||{}});l=g.getLayers()[0];}if(!l)continue;l._gisName=String(x.name||"Geometria");newShapes.push(l);}
