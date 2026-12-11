@@ -925,7 +925,7 @@
   </style>
 <link rel="stylesheet" href="geoportale.css">
 <link rel="stylesheet" href="geoportale-atlas.css?v=1">
-<link rel="stylesheet" href="geoportale-gis.css?v=4">
+<link rel="stylesheet" href="geoportale-gis.css?v=6">
 </head>
 
 <body class="peonie-map">
@@ -984,10 +984,10 @@
 
 <div class="gis-pro-panel gp-float" id="gisPro" hidden aria-label="Strumenti GIS">
   <div class="gp-float-title"><h2>Strumenti GIS</h2><button id="gisClose" type="button" aria-label="Chiudi">×</button></div>
-  <div class="gis-tabs" role="group" aria-label="Sezioni GIS"><button data-gis-tab="draw" aria-pressed="true">Geometrie</button><button data-gis-tab="layers" aria-pressed="false">Layer</button><button data-gis-tab="analysis" aria-pressed="false">Analisi</button><button data-gis-tab="output" aria-pressed="false">Output</button></div>
-  <section data-gis-page="draw">
-    <h3>Disegno e misure</h3><div class="gis-grid"><button data-draw="marker">Punto</button><button data-draw="polyline">Linea / distanza</button><button data-draw="polygon">Poligono / area</button><button data-draw="rectangle">Rettangolo</button><button data-draw="circle">Cerchio / buffer</button><button id="gisCancelDraw">Annulla disegno</button></div>
-    <p class="gis-hint">Disegna sulla mappa. Le geometrie rimangono in una sessione di lavoro locale.</p>
+  <div class="gis-tabs" role="group" aria-label="Sezioni GIS"><button data-gis-tab="draw" aria-pressed="false">Aree di studio</button><button data-gis-tab="layers" aria-pressed="false">Layer</button><button data-gis-tab="analysis" aria-pressed="true">Analisi</button><button data-gis-tab="output" aria-pressed="false">Output</button></div>
+  <section data-gis-page="draw" hidden>
+    <h3>Delimita le aree di studio</h3><div class="gis-grid"><button data-draw="marker">Punto</button><button data-draw="polyline">Linea / distanza</button><button data-draw="polygon">Poligono / area</button><button data-draw="rectangle">Rettangolo</button><button data-draw="circle">Cerchio / buffer</button><button id="gisCancelDraw">Annulla disegno</button></div>
+    <p class="gis-hint">Geometrie ausiliarie per delimitare zone di studio, misurare e selezionare le segnalazioni della vista. Restano locali.</p>
     <label>Raggio buffer (m)<input id="gisRadius" type="number" min="1" max="100000" value="500"></label><button id="gisBuffer" class="gis-wide">Buffer da un punto</button>
     <label>Geometria di lavoro<select id="gisShape"><option value="">Nessuna geometria</option></select></label>
     <div class="gis-grid"><button id="gisEdit">Modifica geometrie</button><button id="gisDelete">Elimina selezionata</button><button id="gisExportDraw">Esporta disegni</button><button id="gisClearDraw">Pulisci disegni</button></div>
@@ -1003,11 +1003,25 @@
     <h3>Servizi cartografici</h3><button id="gisAddLayer" class="gis-wide">Importa GeoJSON / aggiungi WMS</button><button id="gisInfo" class="gis-wide" aria-pressed="false">Interroga WMS sulla mappa</button><pre id="gisInfoResult" hidden></pre>
   </section>
   <section data-gis-page="analysis" hidden>
-<h3>Analisi PostGIS</h3><div class="ga-server-note">Sorgente: public.segnalazioni · calcolo metrico UTM 32N</div><div class="gis-grid"><button type="button" id="gaDrawArea">Disegna area</button><button type="button" id="gaDrawLine">Disegna linea</button><button type="button" id="gaDrawPoint">Disegna punto</button><button type="button" id="gaDrawRect">Disegna rettangolo</button></div><p class="gis-hint">Disegna oppure scegli una geometria già disponibile. Per la griglia non serve disegnare nulla.</p><h3>Geoprocessing</h3><label>Geometria A<select id="gaA"></select></label><label>Geometria B<select id="gaB"></select></label><label>Operazione<select id="gaOp"><option value="intersect">Intersezione</option><option value="union">Unione</option><option value="difference">Differenza A − B</option><option value="clip">Estrai segnalazioni nell’area A</option><option value="buffer">Buffer A</option></select></label><label>Distanza buffer (m)<input id="gaBuffer" type="number" min="1" max="100000" value="500"></label><button id="gaRun" class="gis-wide gis-primary">Esegui</button>
-<h3>Griglia di densità</h3><label>Lato cella (m)<input id="gaGridSize" type="number" min="100" max="50000" value="1000"></label><label>Estensione<select id="gaGridExtent"><option value="all">Tutte le osservazioni</option><option value="view">Vista corrente</option></select></label><label>Origine dati<select id="gaSource"><option value="all">Tutte le osservazioni</option><option value="app">APP</option><option value="storica">Storiche</option><option value="rilievo">Rilievi</option><option value="bibliografia">Bibliografia</option></select></label><button id="gaGrid" class="gis-wide">Genera griglia</button><p class="gis-hint">Celle metriche UTM 32N (EPSG:32632). Conteggio delle osservazioni, non degli individui.</p>
-<h3>Statistiche zonali</h3><p class="gis-hint">Conteggio per zona, densità per km² e ripartizione delle quattro fonti. Usa i poligoni di lavoro oppure la geometria A.</p><button id="gaZonal" class="gis-wide">Calcola sulle geometrie di lavoro</button><button id="gaZonalA" class="gis-wide">Calcola solo su geometria A</button>
-<h3>Profilo altimetrico</h3><p class="gis-hint">Seleziona una linea nella geometria A. DEM Terrarium, risoluzione e accuratezza variabili.</p><button id="gaProfile" class="gis-wide">Genera profilo</button>
-<h3>Risultati</h3><div id="gaResults" class="ga-results" role="status" aria-live="polite">Nessun risultato.</div><button id="gaFitResult" class="gis-wide" disabled>Inquadra ultimo risultato</button><button id="gaViewResult" class="gis-wide" disabled>Mostra tabella ultimo risultato</button><div class="gis-grid"><button id="gaExport">Esporta GeoJSON</button><button id="gaClear">Pulisci analisi</button></div></section><section data-gis-page="output" hidden><h3>Cartografia e dati</h3><div class="gis-grid"><button id="gisPrint" class="gis-primary">Compositore PDF</button><button id="gisPrintArea">Seleziona area PDF</button><button id="gisExportAll">GeoJSON osservazioni</button><button id="gisKml">KML osservazioni</button><button id="gisImportKml">Importa KML/KMZ</button><button id="gisTerrain">Terreno 3D</button></div><p class="gis-hint">Il compositore impagina la mappa con legenda, scala, nord e metadati.</p><h3>Progetto cartografico</h3><div class="gis-grid"><button id="gaSaveProject">Salva progetto JSON</button><button id="gaOpenProject">Apri progetto JSON</button></div><input id="gaProjectFile" type="file" accept=".json,application/json" hidden><p class="gis-hint">File locale: estensione, layer, disegni, risultati e impostazioni stampa. Non contiene credenziali né copia delle osservazioni Supabase.</p></section>
+<h3>Analisi delle peonie</h3><div class="ga-server-note"><strong>Segnalazioni</strong> · vista PostGIS<br>Calcoli metrici EPSG:32632 · <span id="ecoTotal">0</span> osservazioni disponibili</div>
+<label>Analisi<select id="ecoOp"><option value="grid">Griglia di distribuzione</option><option value="clusters">Concentrazioni · DBSCAN</option><option value="buffer">Aree prossime alle segnalazioni</option><option value="nearest">Distanza dal punto più vicino</option><option value="hull">Inviluppo delle osservazioni</option><option value="compare">Confronto fra fonti per cella</option><option value="extract">Estrazione segnalazioni</option><option value="zonal">Statistiche dell’area di studio</option></select></label><p class="gis-hint" id="ecoExplain"></p>
+<details open class="eco-filters"><summary>Filtri della vista</summary>
+<label>Fonte<select id="gaSource"><option value="all">Tutte le fonti</option><option value="app">APP</option><option value="storica">Storiche</option><option value="rilievo">Rilievi</option><option value="bibliografia">Bibliografia</option></select></label>
+<label>Specie<select id="ecoSpecies"><option value="all">Tutte le specie</option><option value="unknown">Non determinata</option></select></label>
+<label class="eco-check"><input id="ecoCertain" type="checkbox"> Solo identificazioni non dubbie e con specie indicata</label>
+<div class="gis-grid"><label>Anno da<input id="ecoFrom" type="number" min="1800" max="2100" placeholder="Tutti"></label><label>Anno a<input id="ecoTo" type="number" min="1800" max="2100" placeholder="Tutti"></label></div><p class="gis-hint">Con un filtro temporale vengono escluse le osservazioni senza anno noto.</p>
+<label>Area di studio<select id="ecoExtent"><option value="all">Tutta la distribuzione</option><option value="view">Vista corrente</option><option value="drawn">Poligono di lavoro</option></select></label>
+<div id="ecoArea" hidden><label>Poligono<select id="gaA"></select></label><div class="gis-grid"><button id="gaDrawArea">Disegna area</button><button id="gaDrawRect">Rettangolo</button></div></div>
+</details>
+<div id="ecoDistance"><label><span id="ecoDistanceLabel">Lato cella (m)</span><input id="gaGridSize" type="number" min="100" max="50000" step="100" value="1000"></label></div>
+<div id="ecoCluster" hidden><label>Minimo punti per gruppo<input id="ecoMin" type="number" min="2" max="100" value="3"></label></div>
+<div id="ecoReference" hidden><label>Fonte di riferimento<select id="ecoRef"><option value="bibliografia">Bibliografia</option><option value="storica">Storiche</option><option value="app">APP</option><option value="rilievo">Rilievi</option></select></label><p class="gis-hint">Confronta la fonte di riferimento con la fonte selezionata (o tutte le altre).</p></div>
+<button id="gaRun" class="gis-wide gis-primary">Esegui analisi</button>
+<h3>Risultato</h3><div id="gaResults" class="ga-results" role="status" aria-live="polite">Scegli un’analisi per iniziare.</div><div id="ecoLegend"></div>
+<button id="gaFitResult" class="gis-wide" disabled>Inquadra ultimo risultato</button><button id="gaViewResult" class="gis-wide" disabled>Tabella ultimo risultato</button>
+<div class="gis-grid"><button id="gaExport">Esporta GeoJSON</button><button id="gaClear">Pulisci analisi</button></div>
+</section>
+<section data-gis-page="output" hidden><h3>Cartografia e dati</h3><div class="gis-grid"><button id="gisPrint" class="gis-primary">Compositore PDF</button><button id="gisPrintArea">Seleziona area PDF</button><button id="gisExportAll">GeoJSON osservazioni</button><button id="gisKml">KML osservazioni</button><button id="gisImportKml">Importa KML/KMZ</button><button id="gisTerrain">Terreno 3D</button></div><p class="gis-hint">Il compositore impagina la mappa con legenda, scala, nord e metadati.</p><h3>Progetto cartografico</h3><div class="gis-grid"><button id="gaSaveProject">Salva progetto JSON</button><button id="gaOpenProject">Apri progetto JSON</button></div><input id="gaProjectFile" type="file" accept=".json,application/json" hidden><p class="gis-hint">File locale: estensione, layer, disegni, risultati e impostazioni stampa. Non contiene credenziali né copia delle osservazioni Supabase.</p></section>
   <div id="gisStatus" role="status" aria-live="polite"></div>
 </div>
 
@@ -2850,6 +2864,6 @@
     });
   </script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
-<script src="geoportale-gis.js?v=5"></script>
+<script src="geoportale-gis.js?v=6"></script>
 </body>
 </html>
