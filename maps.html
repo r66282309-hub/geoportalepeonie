@@ -939,26 +939,14 @@
             <strong id="lastUpdate">—</strong>
             <span>ultimo aggiornamento</span>
           </div>
-        </div></div><label class="gp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="gpSearch" placeholder="Cerca rilevatore, luogo, data…" aria-label="Cerca osservazioni"></label><div class="gp-filters" role="group" aria-label="Filtra elenco osservazioni"><button type="button" data-gp-filter="all" aria-pressed="true">Tutte</button><button type="button" data-gp-filter="recent" aria-pressed="false">APP</button><button type="button" data-gp-filter="historic" aria-pressed="false">Storiche</button><button type="button" data-gp-filter="rilievo" aria-pressed="false">Altre</button></div><div class="gp-list-heading"><span>OSSERVAZIONI <b id="gpCount">0</b></span><button type="button" id="gpFitResults">Inquadra risultati ↗</button></div><div id="gpList" class="gp-list" aria-live="polite"></div><button type="button" id="gpMore" hidden>Carica altre osservazioni</button></div><details class="gp-section-details" id="gpStatsDetails"><summary>Legenda e statistiche</summary><aside class="panel" aria-label="Indice delle segnalazioni">
+        </div></div><label class="gp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" id="gpSearch" placeholder="Cerca rilevatore, luogo, data…" aria-label="Cerca osservazioni"></label><div class="gp-filters" role="group" aria-label="Filtra elenco osservazioni"><button type="button" data-gp-filter="all" aria-pressed="true">Tutte</button><button type="button" data-gp-filter="app" aria-pressed="false">APP</button><button type="button" data-gp-filter="storica" aria-pressed="false">Storiche</button><button type="button" data-gp-filter="rilievo" aria-pressed="false">Rilievi</button><button type="button" data-gp-filter="bibliografia" aria-pressed="false">Bibliografia</button></div><div class="gp-list-heading"><span>OSSERVAZIONI <b id="gpCount">0</b></span><button type="button" id="gpFitResults">Inquadra risultati ↗</button></div><div id="gpList" class="gp-list" aria-live="polite"></div><button type="button" id="gpMore" hidden>Carica altre osservazioni</button></div><details class="gp-section-details" id="gpStatsDetails"><summary>Legenda e statistiche</summary><aside class="panel" aria-label="Indice delle segnalazioni">
         <h2>Legenda</h2>
 
-        <div class="legend">
-          <div class="legend-heading">Segnalazioni APP</div>
-          <div class="legend-row legend-subrow"><span class="swatch survey-swatch" style="background:#f9a8d4"></span> 1-9 individui</div>
-          <div class="legend-row legend-subrow"><span class="swatch survey-swatch" style="background:#f472b6"></span> 10-19 individui</div>
-          <div class="legend-row legend-subrow"><span class="swatch survey-swatch" style="background:#db2777"></span> 20-29 individui</div>
-          <div class="legend-row legend-subrow"><span class="swatch survey-swatch" style="background:#9d174d"></span> Più di 30 individui</div>
-          <div class="legend-row"><span class="swatch swatch-square" style="background:#2563eb"></span> Segnalazioni storiche</div>
-          <div class="legend-row"><span class="swatch" style="background:#dc2626"></span> Altre segnalazioni</div>
-          <div class="legend-heading">Densità segnalazioni</div>
-          <div class="legend-row legend-subrow"><span class="swatch" style="background:#22c55e"></span> bassa</div>
-          <div class="legend-row legend-subrow"><span class="swatch" style="background:#facc15"></span> media</div>
-          <div class="legend-row legend-subrow"><span class="swatch" style="background:#dc2626"></span> alta</div>
-        </div>
+        <div class="legend"><label for="unifiedStyle">Simbologia per</label><select id="unifiedStyle" style="width:100%;padding:8px;border:1px solid #d5dad1;border-radius:8px;background:white"><option value="fonte">Fonte</option><option value="specie">Specie</option><option value="anno">Anno osservazione</option><option value="quantita">Classe di quantità</option><option value="fenologia">Fenologia</option></select><div id="unifiedLegend"></div></div>
 
         <div class="status" id="status">Caricamento dati…</div>
-      </aside><aside class="pie-panel" aria-label="Distribuzione delle segnalazioni per quantità">
-        <h3>Grafico per numero individui</h3>
+      </aside><aside class="pie-panel" aria-label="Distribuzione delle segnalazioni per fonte">
+        <h3>Distribuzione per fonte</h3>
         <div class="pie-wrap">
           <div class="pie-chart" id="surveyPieChart" role="img" aria-label="Distribuzione delle segnalazioni per quantità"></div>
           <div class="pie-total">
@@ -1016,7 +1004,7 @@
   </section>
   <section data-gis-page="analysis" hidden>
 <h3>Geoprocessing</h3><label>Geometria A<select id="gaA"></select></label><label>Geometria B<select id="gaB"></select></label><label>Operazione<select id="gaOp"><option value="intersect">Intersezione</option><option value="union">Unione</option><option value="difference">Differenza A − B</option><option value="buffer">Buffer A</option></select></label><label>Distanza buffer (m)<input id="gaBuffer" type="number" min="1" max="100000" value="500"></label><button id="gaRun" class="gis-wide gis-primary">Esegui</button>
-<h3>Griglia di densità</h3><label>Lato cella (m)<input id="gaGridSize" type="number" min="100" max="50000" value="1000"></label><label>Estensione<select id="gaGridExtent"><option value="view">Vista corrente</option><option value="all">Tutte le osservazioni</option></select></label><label>Origine dati<select id="gaSource"><option value="all">Tutte le osservazioni</option><option value="recent">APP</option><option value="historic">Storiche</option><option value="rilievo">Altre</option></select></label><button id="gaGrid" class="gis-wide">Genera griglia</button><p class="gis-hint">Celle a superficie equivalente su griglia sferica locale; conteggio di osservazioni, non di individui.</p>
+<h3>Griglia di densità</h3><label>Lato cella (m)<input id="gaGridSize" type="number" min="100" max="50000" value="1000"></label><label>Estensione<select id="gaGridExtent"><option value="view">Vista corrente</option><option value="all">Tutte le osservazioni</option></select></label><label>Origine dati<select id="gaSource"><option value="all">Tutte le osservazioni</option><option value="app">APP</option><option value="storica">Storiche</option><option value="rilievo">Rilievi</option><option value="bibliografia">Bibliografia</option></select></label><button id="gaGrid" class="gis-wide">Genera griglia</button><p class="gis-hint">Celle a superficie equivalente su griglia sferica locale; conteggio di osservazioni, non di individui.</p>
 <h3>Statistiche zonali</h3><p class="gis-hint">Conteggi per poligono, densità per km² e ripartizione per origine delle osservazioni.</p><button id="gaZonal" class="gis-wide">Calcola sulle geometrie di lavoro</button>
 <h3>Profilo altimetrico</h3><p class="gis-hint">Seleziona una linea nella geometria A. DEM Terrarium, risoluzione e accuratezza variabili.</p><button id="gaProfile" class="gis-wide">Genera profilo</button>
 <h3>Risultati</h3><div id="gaResults" class="ga-results">Nessun risultato.</div><div class="gis-grid"><button id="gaExport">Esporta GeoJSON</button><button id="gaClear">Pulisci analisi</button></div></section><section data-gis-page="output" hidden><h3>Cartografia e dati</h3><div class="gis-grid"><button id="gisPrint" class="gis-primary">Compositore PDF</button><button id="gisPrintArea">Seleziona area PDF</button><button id="gisExportAll">GeoJSON osservazioni</button><button id="gisKml">KML osservazioni</button><button id="gisImportKml">Importa KML/KMZ</button><button id="gisTerrain">Terreno 3D</button></div><p class="gis-hint">Il compositore impagina la mappa con legenda, scala, nord e metadati.</p><h3>Progetto cartografico</h3><div class="gis-grid"><button id="gaSaveProject">Salva progetto JSON</button><button id="gaOpenProject">Apri progetto JSON</button></div><input id="gaProjectFile" type="file" accept=".json,application/json" hidden><p class="gis-hint">File locale: estensione, layer, disegni, risultati e impostazioni stampa. Non contiene credenziali né copia delle osservazioni Supabase.</p></section>
@@ -1098,8 +1086,8 @@
         <table class="records-table" id="recordsTable">
           <thead>
             <tr>
-              <th>Tipo</th>
-              <th>Rilevatore</th>
+              <th>Fonte</th>
+              <th>Specie / rilevatore</th>
               <th>Individui</th>
               <th>Data/periodo</th>
               <th>Lat</th>
@@ -1163,6 +1151,29 @@
     const SUPABASE_URL = "https://bvdabdniussqmjjxvrdb.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ2ZGFiZG5pdXNzcW1qanh2cmRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIzNjMwMTAsImV4cCI6MjA3NzkzOTAxMH0.pMKdERP0lygqVoYSsEI4eH60BYcXr5QwJNhxf1ZUddM";
     const TABLE = "points";
+    const VIEW_TABLE = "segnalazioni";
+    const unifiedSources={app:{label:"APP",color:"#db2777"},storica:{label:"Storiche",color:"#2563eb"},rilievo:{label:"Rilievi",color:"#487d68"},bibliografia:{label:"Bibliografia",color:"#b97755"}};
+    let unifiedStyle="fonte";
+    function unifiedCategory(p){
+      if(unifiedStyle==="specie")return p.specie_dubbia?(p.specie||"Specie indeterminata")+" (?)":p.specie||"Specie indeterminata";
+      if(unifiedStyle==="anno")return p.anno_osservazione==null?"Anno non noto":String(p.anno_osservazione);
+      if(unifiedStyle==="quantita")return p.quantita_originale||"Quantità non nota";
+      if(unifiedStyle==="fenologia")return p.stato_fenologico||"Fenologia non nota";
+      return unifiedSources[p.fonte]?.label||p.fonte;
+    }
+    function unifiedColor(p){
+      if(unifiedStyle==="fonte")return unifiedSources[p.fonte]?.color||"#64748b";
+      const key=unifiedCategory(p);if(key.includes("non nota")||key.includes("non noto")||key.includes("indeterminata"))return "#94a3b8";
+      if(unifiedStyle==="quantita"){const colors={"1-9":"#f9a8d4","10-19":"#f472b6","20-29":"#db2777","più di 30":"#9d174d",">30":"#9d174d","0-10":"#f4b783","10-20":"#d88b51","20-30":"#a65b38"};return colors[key]||"#64748b";}
+      if(unifiedStyle==="specie"){const colors={"Paeonia morisii":"#487d68","Paeonia sandrae":"#b97755","Paeonia morisii (?)":"#9cb9a5","Paeonia sandrae (?)":"#d9b698"};if(colors[key])return colors[key];}
+      const colors=["#457b9d","#b56576","#6d597a","#2a9d8f","#e09f3e","#577590","#a44a3f","#658354","#855d9a"];let hash=0;for(const c of key)hash=(Math.imul(hash,31)+c.charCodeAt(0))|0;return colors[(hash>>>0)%colors.length];
+    }
+    function unifiedLegend(){const groups=new Map();for(const p of allSegnalazioni){const name=unifiedCategory(p);if(!groups.has(name))groups.set(name,{name,color:unifiedColor(p),count:0});groups.get(name).count++;}return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true}));}
+    function unifiedFeature(p){const {geom,...properties}=p;return {type:"Feature",id:p.id,geometry:{type:"Point",coordinates:[Number(p.lon),Number(p.lat)]},properties};}
+    function unifiedDetail(p){const vals=[["Fonte",unifiedSources[p.fonte]?.label||p.fonte],["Specie",p.specie],["Identificazione dubbia",p.specie_dubbia==null?null:p.specie_dubbia?"Sì":"No"],["Specie originale",p.specie_originale],["Rilevatore",p.rilevatore],["Località",p.localita],["Itinerario",p.itinerario],["Note",p.note],["Fenologia",p.stato_fenologico],["Campionata",p.campionata],["Quantità originale",p.quantita_originale],["Minimo individui",p.individui_min],["Massimo individui",p.individui_max],["Copertura",p.land_cover],["Data osservazione",p.data_osservazione],["Periodo",p.periodo_osservazione],["Anno",p.anno_osservazione],["Data inserimento",p.data_inserimento?formatDate(p.data_inserimento):null],["Bibliografia",p.riferimento_bibliografico],["Layer originale",p.nome_layer],["Coordinate",Number(p.lat).toFixed(6)+", "+Number(p.lon).toFixed(6)],["ID",p.id],["Tabella originale",p.tabella_origine],["ID originale",p.id_origine]];return vals.filter(([,v])=>v!==null&&v!==undefined&&v!=="").map(([k,v])=>'<div class="popup-row"><strong>'+escapeHtml(k)+':</strong> '+escapeHtml(v)+'</div>').join("");}
+    function unifiedRefreshLegend(){const entries=unifiedLegend();document.getElementById("unifiedLegend").innerHTML=entries.map(e=>'<div class="legend-row"><span class="swatch survey-swatch" style="background:'+e.color+'"></span> '+escapeHtml(e.name)+' ('+e.count+')</div>').join("")||"Nessuna segnalazione";const counts=Object.entries(unifiedSources).map(([k,v])=>({...v,count:allSegnalazioni.filter(p=>p.fonte===k).length}));let cursor=0,total=allSegnalazioni.length;surveyPieTotal.textContent=String(total);surveyPieChart.style.background=total?"conic-gradient("+counts.map(e=>{const a=cursor;cursor+=100*e.count/total;return e.color+" "+a+"% "+cursor+"%";}).join(",")+")":"#e5e7eb";surveyPieChart.setAttribute("aria-label",counts.map(e=>e.label+": "+e.count).join(", "));surveyPieLegend.innerHTML=counts.map(e=>'<div class="pie-legend-row"><span class="pie-legend-swatch" style="background:'+e.color+'"></span><span>'+e.label+'</span><span class="pie-legend-value">'+e.count+'</span></div>').join("");}
+    function unifiedApplyStyle(){allSegnalazioni.forEach(p=>{const marker=markersById.get(p.id);if(marker)marker.setStyle({fillColor:unifiedColor(p)});});unifiedRefreshLegend();gpRender();syncTerrainPoints();}
+    
     const HISTORIC_TABLE = "segnalazioni_storiche_peonie";
     const RILIEVI_TABLE = "peonie_rilievi";
     const NOTES_TABLE = "note_rilevatori";
@@ -1171,6 +1182,8 @@
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentSession = null;
+    let allSegnalazioni = [];
+    let loadGeneration=0;
     let allPoints = [];
     let allHistoricPoints = [];
     let allRilieviPoints = [];
@@ -1381,6 +1394,8 @@
     btnLogout.addEventListener("click", async () => {
       await sb.auth.signOut();
       currentSession = null;
+      loadGeneration++;
+      allSegnalazioni=[];
       allPoints = [];
       allNotes = [];
       allHistoricPoints = [];
@@ -1400,12 +1415,13 @@
       renderNotesTable();
       document.getElementById("totalPoints").textContent = "0";
       document.getElementById("lastUpdate").textContent = "—";
-      updateSurveyPie([]);
+      unifiedRefreshLegend();
       updateAuthUI(null);
       showLogin();
     });
 
     sb.auth.onAuthStateChange((_event, session) => {
+      if(!session){loadGeneration++;allSegnalazioni=[];layer.clearLayers();markersById.clear();heatPointsData=[];heatLayer.setLatLngs([]);unifiedRefreshLegend();syncTerrainPoints();}
       updateAuthUI(session || null);
     });
 
@@ -1428,7 +1444,7 @@
 
     topoBase.addTo(map);
 
-    const historicLayer = L.featureGroup().addTo(map);
+    const historicLayer = L.featureGroup();
     const rilieviLayer = L.featureGroup();
     const layer = L.featureGroup().addTo(map);
     const heatLayer = L.heatLayer([], {
@@ -1463,9 +1479,7 @@
       },
       {
         "Densità segnalazioni": heatLayer,
-        "Segnalazioni APP": layer,
-        "Segnalazioni storiche": historicLayer,
-        "Altre segnalazioni": rilieviLayer
+        "Segnalazioni": layer
       },
       { collapsed: true }
     ).addTo(map);
@@ -1854,7 +1868,6 @@
           }
         });
 
-        group.addTo(map);
         layerControl.addOverlay(group, `KML/KMZ: ${escapeHtml(layerName)}`);
         importedLayerGroups.set(layerName, group);
       });
@@ -2132,172 +2145,18 @@
 
     function renderTable() {
       gpRender();
-      const filter = String(tableSearch.value || "").trim().toLowerCase();
-
-      const recentRows = allPoints.map(p => ({ type: "recent", label: "Survey", data: p }));
-      const historicRows = allHistoricPoints.map(p => ({ type: "historic", label: "Storica", data: p }));
-      const rilieviRows = allRilieviPoints.map(p => ({ type: "rilievo", label: "Altra segnalazione", data: p }));
-      const rows = [...recentRows, ...historicRows, ...rilieviRows].filter(row => {
-        const p = row.data;
-        if (!filter) return true;
-        const haystack = row.type === "historic"
-          ? [
-              row.label,
-              p.compiler || "",
-              p.place_description || "",
-              p.itinerary || "",
-              p.individuals_estimated || "",
-              p.observation_period || "",
-              p.notes || "",
-              p.lat,
-              p.lon
-            ].join(" ").toLowerCase()
-          : row.type === "rilievo"
-            ? [
-                row.label,
-                p.specie_ipotizzata || "",
-                p.data_ritrovamento || "",
-                p.stato_fenologico || "",
-                p.densita_popolazione || "",
-                p.campionata || "",
-                p.lat,
-                p.long
-              ].join(" ").toLowerCase()
-            : [
-                row.label,
-                p.compiler || p.name || "",
-                p.individuals_estimated || p.land_cover || "",
-                formatDate(p.created_at),
-                p.lat,
-                p.lon
-              ].join(" ").toLowerCase();
-        return haystack.includes(filter);
-      });
-
-      tableCount.textContent = `${rows.length} record${rows.length === 1 ? "" : "s"}`;
-
-      if (!rows.length) {
-        recordsTableBody.innerHTML = '<tr><td colspan="9" class="cell-muted">Nessuna segnalazione da mostrare.</td></tr>';
-        return;
-      }
-
-      recordsTableBody.innerHTML = rows.map(row => {
-        const p = row.data;
-        const id = escapeHtml(getRecordId(p, row.type));
-        const lat = Number(p.lat);
-        const lon = Number(row.type === "rilievo" ? p.long : p.lon);
-        const rilevatore = escapeHtml(row.type === "rilievo" ? (p.specie_ipotizzata || "n.d.") : (p.compiler || p.name || "n.d."));
-        const individui = escapeHtml(row.type === "rilievo" ? (p.densita_popolazione || "n.d.") : (p.individuals_estimated || p.land_cover || "n.d."));
-        const data = row.type === "historic"
-          ? escapeHtml(p.observation_period || formatDate(p.created_at))
-          : row.type === "rilievo"
-            ? escapeHtml(p.data_ritrovamento || "n.d.")
-            : escapeHtml(formatDate(p.created_at));
-        const descrizione = row.type === "historic"
-          ? escapeHtml(p.place_description || p.itinerary || p.notes || "—")
-          : row.type === "rilievo"
-            ? escapeHtml([p.stato_fenologico, p.campionata ? `Campionata: ${p.campionata}` : ""].filter(Boolean).join("; ") || "—")
-            : "—";
-        const foto = row.type === "recent"
-          ? getPhotoCount(p)
-          : row.type === "historic"
-            ? (getHistoricPhotos(p).length || "—")
-            : "—";
-        return `
-          <tr>
-            <td>${escapeHtml(row.label)}</td>
-            <td>${rilevatore}</td>
-            <td>${individui}</td>
-            <td>${data}</td>
-            <td>${Number.isFinite(lat) ? lat.toFixed(6) : "n.d."}</td>
-            <td>${Number.isFinite(lon) ? lon.toFixed(6) : "n.d."}</td>
-            <td>${descrizione}</td>
-            <td>${foto ? foto : "—"}</td>
-            <td><a href="#" class="mini-link table-zoom-link" data-record-id="${id}">Vai</a></td>
-          </tr>
-        `;
-      }).join("");
+      const query=gpNorm(tableSearch.value||"");
+      const rows=allSegnalazioni.map(gpRow).filter(r=>r.search.includes(query));
+      tableCount.textContent=rows.length+" record";
+      recordsTableBody.innerHTML=rows.length?rows.map(r=>{const p=r.p;return '<tr><td>'+escapeHtml(r.label)+'</td><td>'+escapeHtml([p.specie,p.rilevatore].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(p.quantita_originale||"—")+'</td><td>'+escapeHtml(r.date||"—")+'</td><td>'+Number(p.lat).toFixed(6)+'</td><td>'+Number(p.lon).toFixed(6)+'</td><td>'+escapeHtml(p.localita||p.riferimento_bibliografico||p.stato_fenologico||"—")+'</td><td>'+r.photos.length+'</td><td><a href="#" class="mini-link table-zoom-link" data-record-id="'+escapeHtml(p.id)+'">Vai</a></td></tr>';}).join(""):'<tr><td colspan="9" class="cell-muted">Nessuna segnalazione da mostrare.</td></tr>';
     }
-
-    function buildGeoJSON() {
-      const recentFeatures = allPoints.map(p => ({
-        type: "Feature",
-        geometry: {
-          type: "Point",
-          coordinates: [Number(p.lon), Number(p.lat)]
-        },
-        properties: {
-          source_table: TABLE,
-          tipo: "recente",
-          id: p.id ?? null,
-          rilevatore: p.compiler || p.name || null,
-          individui_stimati: p.individuals_estimated || p.land_cover || null,
-          data: p.created_at || null,
-          photo_site_url: p.photo_site_url || p.photo_url || null,
-          photo_group_url: p.photo_group_url || null,
-          photo_plant_url: p.photo_plant_url || null,
-          photo_leaf_under_url: p.photo_leaf_under_url || null
-        }
-      }));
-
-      const historicFeatures = allHistoricPoints.map(p => ({
-        type: "Feature",
-        geometry: {
-          type: "Point",
-          coordinates: [Number(p.lon), Number(p.lat)]
-        },
-        properties: {
-          source_table: HISTORIC_TABLE,
-          tipo: "storica",
-          id: p.id ?? null,
-          compilatore: p.compiler || null,
-          place_description: p.place_description || null,
-          itinerary: p.itinerary || null,
-          individuals_estimated: p.individuals_estimated || null,
-          observation_period: p.observation_period || null,
-          notes: p.notes || null,
-          data_inserimento: p.created_at || null,
-          photo_1_url: getHistoricPhotos(p)[0]?.[1] || null,
-          photo_2_url: getHistoricPhotos(p)[1]?.[1] || null
-        }
-      }));
-
-      const rilieviFeatures = allRilieviPoints.map(p => ({
-        type: "Feature",
-        geometry: {
-          type: "Point",
-          coordinates: [Number(p.long), Number(p.lat)]
-        },
-        properties: {
-          source_table: RILIEVI_TABLE,
-          tipo: "altra_segnalazione",
-          id: p.id ?? null,
-          fid: p.fid ?? null,
-          specie_ipotizzata: p.specie_ipotizzata || null,
-          data_ritrovamento: p.data_ritrovamento || null,
-          stato_fenologico: p.stato_fenologico || null,
-          densita_popolazione: p.densita_popolazione || null,
-          campionata: p.campionata || null
-        }
-      }));
-
-      return {
-        type: "FeatureCollection",
-        name: "segnalazioni_peonie_complete",
-        crs: {
-          type: "name",
-          properties: { name: "urn:ogc:def:crs:OGC:1.3:CRS84" }
-        },
-        features: [...recentFeatures, ...historicFeatures, ...rilieviFeatures]
-      };
-    }
-
+    function buildGeoJSON(){return {type:"FeatureCollection",name:"segnalazioni",features:allSegnalazioni.map(unifiedFeature)};}
     function downloadGeoJSON() {
       if (!currentSession) {
         showLogin();
         return;
       }
-      const totalExport = allPoints.length + allHistoricPoints.length + allRilieviPoints.length;
+      const totalExport = allSegnalazioni.length;
       if (!totalExport) {
         setStatus("Nessun dato da esportare. Aggiorna prima la mappa.", true);
         return;
@@ -2314,7 +2173,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setStatus(`GeoJSON esportato: ${allPoints.length} survey + ${allHistoricPoints.length} storiche + ${allRilieviPoints.length} altre segnalazioni.`);
+      setStatus(`GeoJSON esportato: ${allSegnalazioni.length} segnalazioni dalla vista.`);
     }
 
 
@@ -2327,156 +2186,16 @@
         .replaceAll("'", "&apos;");
     }
 
-    function buildKML() {
-      const recentPlacemarks = allPoints.map(p => {
-        const lat = Number(p.lat);
-        const lon = Number(p.lon);
-        const name = p.compiler || p.name || "Segnalazione peonia";
-        const individui = p.individuals_estimated || p.land_cover || "n.d.";
-        const data = p.created_at || "";
-        const photos = [
-          ["Foto sito", p.photo_site_url || p.photo_url],
-          ["Foto insieme", p.photo_group_url],
-          ["Foto pianta", p.photo_plant_url],
-          ["Foto foglia", p.photo_leaf_under_url]
-        ].filter(([, url]) => !!url);
-
-        const description = [
-          `<p><strong>Tipo:</strong> recente</p>`,
-          `<p><strong>Rilevatore:</strong> ${escapeXml(name)}</p>`,
-          `<p><strong>Individui stimati:</strong> ${escapeXml(individui)}</p>`,
-          `<p><strong>Data:</strong> ${escapeXml(data)}</p>`,
-          `<p><strong>Coordinate:</strong> ${lat.toFixed(6)}, ${lon.toFixed(6)}</p>`,
-          ...photos.map(([label, url]) => `<p><a href="${escapeXml(url)}">${escapeXml(label)}</a></p>`)
-        ].join("");
-
-        return `
-    <Placemark>
-      <name>${escapeXml(name)}</name>
-      <description><![CDATA[${description}]]></description>
-      <ExtendedData>
-        <Data name="source_table"><value>${escapeXml(TABLE)}</value></Data>
-        <Data name="tipo"><value>recente</value></Data>
-        <Data name="id"><value>${escapeXml(p.id ?? "")}</value></Data>
-        <Data name="rilevatore"><value>${escapeXml(name)}</value></Data>
-        <Data name="individui_stimati"><value>${escapeXml(individui)}</value></Data>
-        <Data name="data"><value>${escapeXml(data)}</value></Data>
-        <Data name="photo_site_url"><value>${escapeXml(p.photo_site_url || p.photo_url || "")}</value></Data>
-        <Data name="photo_group_url"><value>${escapeXml(p.photo_group_url || "")}</value></Data>
-        <Data name="photo_plant_url"><value>${escapeXml(p.photo_plant_url || "")}</value></Data>
-        <Data name="photo_leaf_under_url"><value>${escapeXml(p.photo_leaf_under_url || "")}</value></Data>
-      </ExtendedData>
-      <Point>
-        <coordinates>${lon},${lat},0</coordinates>
-      </Point>
-    </Placemark>`;
-      });
-
-      const historicPlacemarks = allHistoricPoints.map(p => {
-        const lat = Number(p.lat);
-        const lon = Number(p.lon);
-        const name = p.compiler || p.place_description || "Segnalazione storica peonia";
-        const historicPhotos = getHistoricPhotos(p);
-        const description = [
-          `<p><strong>Tipo:</strong> storica</p>`,
-          `<p><strong>Compilatore:</strong> ${escapeXml(p.compiler || "n.d.")}</p>`,
-          `<p><strong>Descrizione luogo:</strong> ${escapeXml(p.place_description || "n.d.")}</p>`,
-          `<p><strong>Itinerario:</strong> ${escapeXml(p.itinerary || "n.d.")}</p>`,
-          `<p><strong>Individui stimati:</strong> ${escapeXml(p.individuals_estimated || "n.d.")}</p>`,
-          `<p><strong>Periodo osservazione:</strong> ${escapeXml(p.observation_period || "n.d.")}</p>`,
-          `<p><strong>Note:</strong> ${escapeXml(p.notes || "n.d.")}</p>`,
-          `<p><strong>Coordinate:</strong> ${lat.toFixed(6)}, ${lon.toFixed(6)}</p>`,
-          ...historicPhotos.map(([label, url]) => `<p><a href="${escapeXml(url)}">${escapeXml(label)}</a></p>`)
-        ].join("");
-
-        return `
-    <Placemark>
-      <name>${escapeXml(name)}</name>
-      <description><![CDATA[${description}]]></description>
-      <Style>
-        <IconStyle>
-          <color>ffff0000</color>
-          <scale>1.1</scale>
-          <Icon><href>http://maps.google.com/mapfiles/kml/shapes/square.png</href></Icon>
-        </IconStyle>
-      </Style>
-      <ExtendedData>
-        <Data name="source_table"><value>${escapeXml(HISTORIC_TABLE)}</value></Data>
-        <Data name="tipo"><value>storica</value></Data>
-        <Data name="id"><value>${escapeXml(p.id ?? "")}</value></Data>
-        <Data name="compiler"><value>${escapeXml(p.compiler || "")}</value></Data>
-        <Data name="place_description"><value>${escapeXml(p.place_description || "")}</value></Data>
-        <Data name="itinerary"><value>${escapeXml(p.itinerary || "")}</value></Data>
-        <Data name="individuals_estimated"><value>${escapeXml(p.individuals_estimated || "")}</value></Data>
-        <Data name="observation_period"><value>${escapeXml(p.observation_period || "")}</value></Data>
-        <Data name="notes"><value>${escapeXml(p.notes || "")}</value></Data>
-        <Data name="data_inserimento"><value>${escapeXml(p.created_at || "")}</value></Data>
-        <Data name="photo_1_url"><value>${escapeXml(historicPhotos[0]?.[1] || "")}</value></Data>
-        <Data name="photo_2_url"><value>${escapeXml(historicPhotos[1]?.[1] || "")}</value></Data>
-      </ExtendedData>
-      <Point>
-        <coordinates>${lon},${lat},0</coordinates>
-      </Point>
-    </Placemark>`;
-      });
-
-      const rilieviPlacemarks = allRilieviPoints.map(p => {
-        const lat = Number(p.lat);
-        const lon = Number(p.long);
-        const name = p.specie_ipotizzata || "Altra segnalazione peonia";
-        const description = [
-          `<p><strong>Tipo:</strong> altra segnalazione</p>`,
-          `<p><strong>Specie ipotizzata:</strong> ${escapeXml(p.specie_ipotizzata || "n.d.")}</p>`,
-          `<p><strong>Data ritrovamento:</strong> ${escapeXml(p.data_ritrovamento || "n.d.")}</p>`,
-          `<p><strong>Stato fenologico:</strong> ${escapeXml(p.stato_fenologico || "n.d.")}</p>`,
-          `<p><strong>Densità popolazione:</strong> ${escapeXml(p.densita_popolazione || "n.d.")}</p>`,
-          `<p><strong>Campionata:</strong> ${escapeXml(p.campionata || "n.d.")}</p>`,
-          `<p><strong>Coordinate:</strong> ${lat.toFixed(6)}, ${lon.toFixed(6)}</p>`
-        ].join("");
-
-        return `
-    <Placemark>
-      <name>${escapeXml(name)}</name>
-      <description><![CDATA[${description}]]></description>
-      <Style>
-        <IconStyle>
-          <color>ff2626dc</color>
-          <scale>1.1</scale>
-          <Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon>
-        </IconStyle>
-      </Style>
-      <ExtendedData>
-        <Data name="source_table"><value>${escapeXml(RILIEVI_TABLE)}</value></Data>
-        <Data name="tipo"><value>altra_segnalazione</value></Data>
-        <Data name="id"><value>${escapeXml(p.id ?? "")}</value></Data>
-        <Data name="fid"><value>${escapeXml(p.fid ?? "")}</value></Data>
-        <Data name="specie_ipotizzata"><value>${escapeXml(p.specie_ipotizzata || "")}</value></Data>
-        <Data name="data_ritrovamento"><value>${escapeXml(p.data_ritrovamento || "")}</value></Data>
-        <Data name="stato_fenologico"><value>${escapeXml(p.stato_fenologico || "")}</value></Data>
-        <Data name="densita_popolazione"><value>${escapeXml(p.densita_popolazione || "")}</value></Data>
-        <Data name="campionata"><value>${escapeXml(p.campionata || "")}</value></Data>
-      </ExtendedData>
-      <Point>
-        <coordinates>${lon},${lat},0</coordinates>
-      </Point>
-    </Placemark>`;
-      });
-
-      return `<?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2">
-  <Document>
-    <name>Segnalazioni peonie complete</name>
-${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
-  </Document>
-</kml>`;
+    function buildKML(){
+      const placemarks=allSegnalazioni.map(p=>{const f=unifiedFeature(p);return '<Placemark><name>'+escapeXml(p.specie||p.rilevatore||p.id)+'</name><ExtendedData>'+Object.entries(f.properties).map(([k,v])=>'<Data name="'+escapeXml(k)+'"><value>'+escapeXml(typeof v==="object"&&v!==null?JSON.stringify(v):v)+'</value></Data>').join("")+'</ExtendedData><Point><coordinates>'+Number(p.lon)+','+Number(p.lat)+',0</coordinates></Point></Placemark>';}).join("");
+      return '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Segnalazioni</name>'+placemarks+'</Document></kml>';
     }
-
     function downloadKML() {
       if (!currentSession) {
         showLogin();
         return;
       }
-      const totalExport = allPoints.length + allHistoricPoints.length + allRilieviPoints.length;
+      const totalExport = allSegnalazioni.length;
       if (!totalExport) {
         setStatus("Nessun dato da esportare. Aggiorna prima la mappa.", true);
         return;
@@ -2493,7 +2212,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setStatus(`KML esportato: ${allPoints.length} survey + ${allHistoricPoints.length} storiche + ${allRilieviPoints.length} altre segnalazioni.`);
+      setStatus(`KML esportato: ${allSegnalazioni.length} segnalazioni dalla vista.`);
     }
 
     tableModalClose.addEventListener("click", closeTableModal);
@@ -2842,7 +2561,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
     btnCancelPrint.addEventListener("click", () => stopPrintSelection());
     btnClearPrint.addEventListener("click", () => clearPrintSelection(true));
 
-    updateSurveyPie([]);
+    unifiedRefreshLegend();
     updatePrintButtons();
 
     btnTable.addEventListener("click", () => {
@@ -2872,259 +2591,28 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
     });
     kmlKmzInput.addEventListener("change", handleKmlKmzImport);
 
-    async function loadPoints() {
-      if (!currentSession) {
-        const ok = await checkSession();
-        if (!ok) return;
-      }
-
-      gpClose();
-      setStatus("Caricamento dati…");
-      layer.clearLayers();
-      historicLayer.clearLayers();
-      rilieviLayer.clearLayers();
-      heatLayer.setLatLngs([]);
-      markersById.clear();
-
-      const [recentResult, historicResult, rilieviResult, importedResult] = await Promise.all([
-        sb
-          .from(TABLE)
-          .select("id, name, compiler, individuals_estimated, land_cover, lat, lon, created_at, photo_site_url, photo_group_url, photo_plant_url, photo_leaf_under_url, photo_url")
-          .not("lat", "is", null)
-          .not("lon", "is", null)
-          .order("created_at", { ascending: false }),
-
-        sb
-          .from(HISTORIC_TABLE)
-          .select("*")
-          .not("lat", "is", null)
-          .not("lon", "is", null)
-          .order("created_at", { ascending: false }),
-
-        sb
-          .from(RILIEVI_TABLE)
-          .select("id, fid, specie_ipotizzata, data_ritrovamento, stato_fenologico, densita_popolazione, lat, long, campionata, created_at")
-          .not("lat", "is", null)
-          .not("long", "is", null)
-          .order("data_ritrovamento", { ascending: false }),
-
-        sb
-          .from(IMPORT_TABLE)
-          .select("id, layer_name, label, geom_type, geometry, created_at")
-          .order("layer_name", { ascending: true })
-          .order("id", { ascending: true })
-      ]);
-
-      if (recentResult.error) {
-        console.error(recentResult.error);
-        allPoints = [];
-        allHistoricPoints = [];
-        allRilieviPoints = [];
-        renderTable();
-        setStatus("Errore caricamento segnalazioni survey: " + (recentResult.error.message || "controlla policy Supabase/RLS"), true);
-        return;
-      }
-
-      if (historicResult.error) {
-        console.error(historicResult.error);
-        allHistoricPoints = [];
-        setStatus("Segnalazioni survey caricate, ma errore sulle storiche: " + (historicResult.error.message || "controlla policy Supabase/RLS"), true);
-      }
-
-      if (rilieviResult.error) {
-        console.error(rilieviResult.error);
-        allRilieviPoints = [];
-        setStatus("Segnalazioni caricate, ma errore sulle altre segnalazioni: " + (rilieviResult.error.message || "controlla policy Supabase/RLS"), true);
-      }
-
-      if (importedResult.error) {
-        console.error(importedResult.error);
-        allImportedFeatures = [];
-        clearImportedLayers();
-      }
-
-      const valid = (recentResult.data || []).filter(p =>
-        Number.isFinite(Number(p.lat)) &&
-        Number.isFinite(Number(p.lon)) &&
-        Number(p.lat) >= -90 &&
-        Number(p.lat) <= 90 &&
-        Number(p.lon) >= -180 &&
-        Number(p.lon) <= 180
-      );
-
-      const validHistoric = (historicResult.data || []).filter(p =>
-        Number.isFinite(Number(p.lat)) &&
-        Number.isFinite(Number(p.lon)) &&
-        Number(p.lat) >= -90 &&
-        Number(p.lat) <= 90 &&
-        Number(p.lon) >= -180 &&
-        Number(p.lon) <= 180
-      );
-
-      const validRilievi = (rilieviResult.data || []).filter(p =>
-        Number.isFinite(Number(p.lat)) &&
-        Number.isFinite(Number(p.long)) &&
-        Number(p.lat) >= -90 &&
-        Number(p.lat) <= 90 &&
-        Number(p.long) >= -180 &&
-        Number(p.long) <= 180
-      );
-
-      const validImported = (importedResult.data || []).filter(row => {
-        try {
-          return isValidImportedGeometry(row);
-        } catch (_error) {
-          return false;
-        }
-      });
-
-      allPoints = valid;
-      allHistoricPoints = validHistoric;
-      allRilieviPoints = validRilievi;
-      allImportedFeatures = validImported;
-      rebuildImportedLayers(validImported);
-      renderTable();
-      updateSurveyPie([...valid, ...validHistoric]);
-
-      heatPointsData = [
-        ...valid.map(p => [Number(p.lat), Number(p.lon), 0.85]),
-        ...validHistoric.map(p => [Number(p.lat), Number(p.lon), 0.65]),
-        ...validRilievi.map(p => [Number(p.lat), Number(p.long), 0.75])
-      ];
-      refreshHeatLayerByZoom();
-
-      validHistoric.forEach(p => {
-        const marker = L.marker([Number(p.lat), Number(p.lon)], {
-          icon: historicSquareIcon
-        });
-
-        marker.bindPopup(makeHistoricPopup(p));
-        gpBindMarker(marker,p,"historic");
-        marker.addTo(historicLayer);
-        markersById.set(getRecordId(p, "historic"), marker);
-      });
-
-      validRilievi.forEach(p => {
-        const marker = L.marker([Number(p.lat), Number(p.long)], {
-          icon: otherCircleIcon
-        });
-
-        marker.bindPopup(makeRilieviPopup(p));
-        gpBindMarker(marker,p,"rilievo");
-        marker.addTo(rilieviLayer);
-        markersById.set(getRecordId(p, "rilievo"), marker);
-      });
-
-      valid.forEach(p => {
-        const category = p.individuals_estimated || p.land_cover || "";
-        const color = getColor(category);
-
-        const marker = L.circleMarker([Number(p.lat), Number(p.lon)], {
-          radius: 8,
-          color: "#000000",
-          weight: 2,
-          fillColor: color,
-          fillOpacity: 0.95
-        });
-
-        marker.bindPopup(makePopup(p));
-        gpBindMarker(marker,p,"recent");
-        marker.addTo(layer);
-        marker.bringToFront();
-        markersById.set(getRecordId(p, "recent"), marker);
-      });
-
-      layer.bringToFront();
-
-      const total = valid.length + validHistoric.length + validRilievi.length;
-      const importedTotal = validImported.length;
-      document.getElementById("totalPoints").textContent = String(total);
-      document.getElementById("lastUpdate").textContent = new Date().toLocaleTimeString("it-IT", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-
-      const visibleBoundsLayers = [
-        layer,
-        historicLayer,
-        ...(map.hasLayer(rilieviLayer) ? [rilieviLayer] : []),
-        ...getVisibleImportedGroups()
-      ].filter(g => g.getLayers().length > 0);
-
-      if (visibleBoundsLayers.length > 0) {
-        const bounds = L.featureGroup(visibleBoundsLayers).getBounds();
-        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
-        if (!historicResult.error) {
-          const importMessage = importedResult.error
-            ? " Tabella KML/KMZ non caricata: crea/verifica peonie_kml_layers."
-            : `, ${importedTotal} geometrie KML/KMZ`;
-          setStatus(`Dati caricati correttamente: ${valid.length} survey, ${validHistoric.length} storiche, ${validRilievi.length} altre segnalazioni${importMessage}.`, !!importedResult.error);
-        }
-      } else {
-        setStatus(importedResult.error ? "Nessun punto disponibile. Tabella KML/KMZ non caricata: crea/verifica peonie_kml_layers." : "Nessun punto disponibile.", !!importedResult.error);
-      }
-
-      syncTerrainPoints();
-      setTimeout(() => map.invalidateSize(), 150);
+    async function loadPoints(){
+      if(!currentSession){const ok=await checkSession();if(!ok)return;}
+      const generation=++loadGeneration;gpClose();setStatus("Caricamento vista segnalazioni…");
+      const owner=currentSession.user?.id,wasVisible=map.hasLayer(layer);
+      try{
+        const rows=[];const pageSize=500;
+        for(let offset=0;;offset+=pageSize){const {data,error}=await sb.from(VIEW_TABLE).select("id,fonte,tabella_origine,id_origine,rilevatore,specie,specie_originale,specie_dubbia,localita,itinerario,note,stato_fenologico,campionata,quantita_originale,land_cover,individui_min,individui_max,data_osservazione,periodo_osservazione,anno_osservazione,data_inserimento,riferimento_bibliografico,nome_layer,lat,lon,foto,attributi_origine").order("id").range(offset,offset+pageSize-1);if(error)throw error;if(generation!==loadGeneration||currentSession?.user?.id!==owner)return;rows.push(...(data||[]));if(!data||data.length<pageSize)break;}
+        const valid=rows.filter(p=>p.lat!=null&&p.lon!=null&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon))&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lon))<=180);
+        if(generation!==loadGeneration||currentSession?.user?.id!==owner)return;
+        allSegnalazioni=valid;layer.clearLayers();historicLayer.clearLayers();rilieviLayer.clearLayers();markersById.clear();
+        valid.forEach(p=>{const marker=L.circleMarker([Number(p.lat),Number(p.lon)],{radius:7,color:"#fff",weight:1.6,fillColor:unifiedColor(p),fillOpacity:.95});marker.bindPopup(unifiedDetail(p));gpBindMarker(marker,p,p.fonte);marker.addTo(layer);markersById.set(p.id,marker);});
+        heatPointsData=valid.map(p=>[Number(p.lat),Number(p.lon),1]);refreshHeatLayerByZoom();
+        document.getElementById("totalPoints").textContent=String(valid.length);document.getElementById("lastUpdate").textContent=new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});renderTable();unifiedRefreshLegend();syncTerrainPoints();
+        if(wasVisible&&layer.getBounds().isValid())map.fitBounds(layer.getBounds(),{padding:[30,30],maxZoom:15});
+        map.fire("segnalazioni:loaded");setStatus(valid.length+" segnalazioni dalla vista unificata.");
+        const imported=await sb.from(IMPORT_TABLE).select("id,layer_name,label,geom_type,geometry,created_at").order("layer_name").order("id");
+        if(generation!==loadGeneration||currentSession?.user?.id!==owner)return;
+        if(!imported.error){const previous=new Set([...importedLayerGroups].filter(([,g])=>map.hasLayer(g)).map(([n])=>n));allImportedFeatures=(imported.data||[]).filter(p=>{try{return isValidImportedGeometry(p);}catch(e){return false;}});rebuildImportedLayers(allImportedFeatures);for(const [n,g] of importedLayerGroups)if(previous.has(n))g.addTo(map);}
+        else setStatus(valid.length+" segnalazioni caricate; layer KML originali non disponibili.",true);
+      }catch(error){if(generation===loadGeneration)setStatus("Errore lettura vista segnalazioni: "+(error.message||error),true);}
     }
-
-    function buildTerrainPointGeoJSON() {
-      const features = [];
-
-      allHistoricPoints.forEach(p => {
-        const lat = Number(p.lat);
-        const lon = Number(p.lon);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-        features.push({
-          type: "Feature",
-          geometry: { type: "Point", coordinates: [lon, lat] },
-          properties: {
-            tipo: "Storica",
-            label: p.compiler || p.place_description || "Segnalazione storica",
-            descrizione: p.place_description || p.itinerary || p.notes || "",
-            periodo: p.observation_period || "",
-            color: "#2563eb"
-          }
-        });
-      });
-
-      allRilieviPoints.forEach(p => {
-        const lat = Number(p.lat);
-        const lon = Number(p.long);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-        features.push({
-          type: "Feature",
-          geometry: { type: "Point", coordinates: [lon, lat] },
-          properties: {
-            tipo: "Altra segnalazione",
-            label: p.specie_ipotizzata || "Altra segnalazione",
-            descrizione: [p.stato_fenologico, p.densita_popolazione, p.campionata ? `Campionata: ${p.campionata}` : ""].filter(Boolean).join("; "),
-            periodo: p.data_ritrovamento || "",
-            color: "#dc2626"
-          }
-        });
-      });
-
-      allPoints.forEach(p => {
-        const lat = Number(p.lat);
-        const lon = Number(p.lon);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-        features.push({
-          type: "Feature",
-          geometry: { type: "Point", coordinates: [lon, lat] },
-          properties: {
-            tipo: "Survey",
-            label: p.compiler || p.name || "Segnalazione survey",
-            descrizione: p.individuals_estimated || p.land_cover || "",
-            periodo: formatDate(p.created_at),
-            color: getColor(p.individuals_estimated || p.land_cover || "")
-          }
-        });
-      });
-
-      return { type: "FeatureCollection", features };
-    }
-
+    function buildTerrainPointGeoJSON(){return {type:"FeatureCollection",features:allSegnalazioni.map(p=>{const r=gpRow(p);return {type:"Feature",geometry:unifiedFeature(p).geometry,properties:{tipo:r.label,label:r.title,descrizione:[p.quantita_originale,p.stato_fenologico,p.riferimento_bibliografico].filter(Boolean).join(" · "),periodo:r.date,color:unifiedColor(p)}};})};}
     function terrainPopupHtml(props) {
       return `
         <div class="popup-title">${escapeHtml(props.tipo || "Segnalazione")}</div>
@@ -3290,23 +2778,15 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
     // Interfaccia editoriale basata sui record già caricati dopo l'autenticazione.
     let gpFilter="all",gpLimit=40,gpSelected=null,gpRows=[];
     const gpById=id=>document.getElementById(id);
-    const gpGroup=t=>t==="recent"?layer:t==="historic"?historicLayer:rilieviLayer;
-    function gpPhotos(p,t){return (t==="historic"?getHistoricPhotos(p):t==="recent"?[["Sito",p.photo_site_url||p.photo_url],["Insieme",p.photo_group_url],["Pianta",p.photo_plant_url],["Foglia",p.photo_leaf_under_url]]:[]).filter(([,u])=>typeof u==="string"&&/^https?:\/\//i.test(u));}
+    const gpGroup=()=>layer;
+    function gpPhotos(p){return Object.entries(p.foto||{}).filter(([,u])=>typeof u==="string"&&/^https?:\/\//i.test(u)).map(([k,u])=>[k.replaceAll("_"," "),u]);}
     function gpNorm(v){return String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
-    function gpRow(p,t){
-      const label=t==="recent"?"APP":t==="historic"?"Storica":"Altra segnalazione";
-      const title=t==="historic"?(p.place_description||p.compiler||"Osservazione storica"):t==="rilievo"?(p.specie_ipotizzata||"Altra osservazione"):(p.compiler||p.name||"Osservazione peonia");
-      const date=t==="historic"?(p.observation_period||formatDate(p.created_at)):t==="rilievo"?(p.data_ritrovamento||formatDate(p.created_at)):formatDate(p.created_at);
-      const quantity=t==="rilievo"?p.densita_popolazione:p.individuals_estimated||p.land_cover;
-      const color=t==="recent"?getColor(quantity):t==="historic"?"#2563eb":"#dc2626";
-      const lon=t==="rilievo"?p.long:p.lon;
-      return {p,t,label,title,date,quantity,color,lon,id:getRecordId(p,t),photos:gpPhotos(p,t),search:gpNorm([label,title,date,quantity,p.compiler,p.name,p.place_description,p.itinerary,p.notes,p.stato_fenologico,p.campionata,p.lat,lon].join(" "))};
-    }
+    function gpRow(p){const label=unifiedSources[p.fonte]?.label||p.fonte,title=p.specie||p.localita||p.rilevatore||p.riferimento_bibliografico||"Segnalazione peonia",date=p.data_osservazione||p.periodo_osservazione||p.anno_osservazione||"",quantity=p.quantita_originale;return {p,t:p.fonte,label,title,date,quantity,color:unifiedColor(p),lon:p.lon,id:p.id,photos:gpPhotos(p),search:gpNorm(Object.values(p).filter(v=>v!=null&&typeof v!=="object").join(" ")+" "+label)};}
     function gpRender(){
       const list=gpById("gpList"), count=gpById("gpCount");
       if(!list||!count)return;
       const query=gpNorm(gpById("gpSearch").value.trim());
-      gpRows=currentSession?[...allPoints.map(p=>gpRow(p,"recent")),...allHistoricPoints.map(p=>gpRow(p,"historic")),...allRilieviPoints.map(p=>gpRow(p,"rilievo"))].filter(r=>(gpFilter==="all"||gpFilter===r.t)&&query.split(/\s+/).every(word=>r.search.includes(word))):[];
+      gpRows=currentSession?allSegnalazioni.map(gpRow).filter(r=>(gpFilter==="all"||gpFilter===r.t)&&query.split(/\s+/).every(word=>r.search.includes(word))):[];
       count.textContent=String(gpRows.length);list.replaceChildren();gpById("gpMore").hidden=gpRows.length<=gpLimit;gpById("gpFitResults").disabled=!gpRows.length;
       if(!gpRows.length){const p=document.createElement("p");p.className="gp-empty";p.textContent=currentSession?"Nessuna osservazione corrispondente.":"Accedi per consultare le osservazioni.";list.append(p);return;}
       const fragment=document.createDocumentFragment();
@@ -3315,7 +2795,7 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
         const thumb=document.createElement("span");thumb.className="gp-thumb";thumb.style.setProperty("--point-color",r.color);thumb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 14c-8 0-10-6-6-8 2-1 4 0 6 3 2-3 4-4 6-3 4 2 2 8-6 8Zm0-5C8 3 15 1 15 5"/></svg>';
         if(r.photos.length){const img=document.createElement("img");img.loading="lazy";img.alt="";img.src=r.photos[0][1];img.addEventListener("error",()=>img.remove(),{once:true});thumb.append(img);}
         const content=document.createElement("span");content.className="gp-record-copy";
-        for(const [cls,value] of [["gp-record-category",r.label],["gp-record-title",r.title],["gp-record-meta",[r.date,r.quantity?(r.t==="rilievo"?r.quantity:r.quantity+" individui"):""].filter(Boolean).join(" · ")]]){const e=document.createElement("span");e.className=cls;e.textContent=value;content.append(e);}
+        for(const [cls,value] of [["gp-record-category",r.label],["gp-record-title",r.title],["gp-record-meta",[r.date,r.quantity?(r.quantity+" individui"):""].filter(Boolean).join(" · ")]]){const e=document.createElement("span");e.className=cls;e.textContent=value;content.append(e);}
         const arrow=document.createElement("span");arrow.className="gp-record-arrow";arrow.textContent="›";b.append(thumb,content,arrow);b.onclick=()=>gpOpen(r,true);fragment.append(b);
       });list.append(fragment);
     }
@@ -3329,13 +2809,14 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
       const inner=document.createElement("div");inner.className="gp-detail-inner";
       const badge=document.createElement("div");badge.className="gp-eyebrow";badge.textContent=r.label;
       const title=document.createElement("h2");title.textContent=r.title;
-      const fields=document.createElement("div");fields.className="gp-detail-fields";fields.innerHTML=r.t==="recent"?makePopup(r.p):r.t==="historic"?makeHistoricPopup(r.p):makeRilieviPopup(r.p);fields.querySelectorAll(".popup-title,.popup-photos,.popup-photo-thumbs").forEach(e=>e.remove());
+      const fields=document.createElement("div");fields.className="gp-detail-fields";fields.innerHTML=unifiedDetail(r.p);fields.querySelectorAll(".popup-title,.popup-photos,.popup-photo-thumbs").forEach(e=>e.remove());
       const btn=document.createElement("button");btn.type="button";btn.className="gp-detail-action";btn.textContent="Inquadra sulla mappa ↗";btn.onclick=()=>{if(!map.hasLayer(gpGroup(r.t)))map.addLayer(gpGroup(r.t));map.setView([Number(r.p.lat),Number(r.lon)],Math.max(map.getZoom(),16));};
       inner.append(badge,title,fields,btn);body.append(inner);gpById("gpDetail").hidden=false;
       document.querySelectorAll(".gp-record").forEach(e=>e.classList.toggle("selected",e.dataset.record===r.id));
     }
     function gpBindMarker(marker,p,t){marker.on("popupopen",()=>{if(!currentSession||measureActive||printSelectionActive)return;gpOpen(gpRow(p,t),false);queueMicrotask(()=>marker.closePopup());});}
     function gpInit(){
+      document.getElementById("unifiedStyle").onchange=e=>{unifiedStyle=e.target.value;unifiedApplyStyle();};
       const openTools=()=>{document.querySelector(".page").classList.remove("sidebar-closed");gpById("gpSidebar").setAttribute("aria-pressed","true");gpById("gpToolsDetails").open=true;gpById("gpToolsDetails").scrollIntoView({block:"start",behavior:"smooth"});requestAnimationFrame(()=>map.invalidateSize());};
       gpById("gpGisTool").onclick=openTools;gpById("gpTableTool").onclick=()=>gpById("btnTable").click();
       gpById("gpSearch").addEventListener("input",()=>{gpLimit=40;gpRender();});
@@ -3369,6 +2850,6 @@ ${[...recentPlacemarks, ...historicPlacemarks, ...rilieviPlacemarks].join("\n")}
     });
   </script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
-<script src="geoportale-gis.js?v=2"></script>
+<script src="geoportale-gis.js?v=3"></script>
 </body>
 </html>
