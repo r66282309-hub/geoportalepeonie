@@ -1,0 +1,91 @@
+/* Geoportale Peonie — design system Atlante */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+:root{--forest:#193433;--deep:#132928;--ink:#223332;--cream:#f8f7f1;--paper:#f0eee5;--muted:#66766d;--line:#e1e4da;--accent:#193433;--accent-dark:#193433;--accent-soft:#e9ede5;--surface-soft:#e9ede5;--bg:#f8f7f1;--surface:#fff;--dark:#193433;--soft:#e9ede5;--brand:#193433;--brand2:#56846f;--shadow:0 6px 24px rgba(17,44,41,.09);--radius:12px;--serif:'DM Serif Display',Georgia,serif;--sans:'DM Sans',Arial,sans-serif}
+body{background:var(--cream);font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--forest)}h1{font-family:var(--serif);font-weight:400;letter-spacing:-.025em}
+button,input,select,textarea{font-family:var(--sans)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #b97755;outline-offset:3px}
+.peonie-brand{display:flex;align-items:center;gap:12px;color:var(--forest);text-decoration:none}
+.peonie-brand svg{width:37px;height:37px;color:#ae684e;flex:none}
+.peonie-brand strong{display:block;font:normal 30px/.95 var(--serif);letter-spacing:-1px}
+.peonie-brand small{display:block;margin-top:8px;font-size:9px;font-weight:700;letter-spacing:1.9px;color:#66766d}
+.peonie-brand strong span{color:#bc7555}
+body.peonie-home{align-items:flex-start;padding:clamp(16px,4vw,48px)}
+.peonie-home main{max-width:1180px;margin:auto}
+.peonie-home main::before,.peonie-home main::after,.peonie-home .card::after{display:none}
+.peonie-home header{display:grid;justify-items:center;gap:14px;margin-bottom:28px}
+.peonie-home header h1{font-size:clamp(2rem,4vw,3.8rem);margin:0;max-width:850px}
+.peonie-home .institutional-logos{margin:0;gap:12px}
+.peonie-home .institutional-logo-link{min-height:64px;width:auto;padding:10px 16px;border:1px solid var(--line);border-radius:10px;box-shadow:none;background:#fff}
+.peonie-home .institutional-logo{max-height:54px;width:auto}
+.peonie-home .counter-badge{background:#e9ede5;border:1px solid var(--line);border-radius:12px;margin:0;padding:13px 18px;font-size:12px;text-transform:none;letter-spacing:0}
+.peonie-home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.peonie-home .card{min-height:230px;padding:22px;border-radius:12px;background:white;box-shadow:0 3px 12px rgba(25,52,51,.05);border:1px solid var(--line)}
+.peonie-home .card:hover{background:#fff;border-color:#aabdad;box-shadow:var(--shadow);transform:translateY(-2px)}
+.peonie-home .icon{background:#e9ede5;border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.peonie-home .card h2{font:normal 24px/1.1 var(--serif)}
+.peonie-home .card-map{background:var(--forest);color:white;border-color:var(--forest);order:-1}
+.peonie-home .card-map h2,.peonie-home .card-map p,.peonie-home .card-map .footer{color:white}
+.peonie-home .card-map:hover{background:#30534d;border-color:#30534d}
+.peonie-home .card-map .cta{color:var(--forest);background:var(--cream)}
+.peonie-home .privacy-link,.peonie-home .notes-link,.peonie-home .privacy-btn.primary,.peonie-home .notes-btn.primary{background:var(--forest);box-shadow:none;animation:none;border-radius:8px}
+.peonie-home .footer{border-color:var(--line)}
+.peonie-home .privacy-modal,.peonie-home .notes-modal,.peonie-home .games-modal,.peonie-home .game-choice{border-radius:12px}
+.peonie-map .page{height:100vh;height:100dvh;min-height:0;display:grid;grid-template-columns:350px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+.peonie-map .page>header{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;background:var(--cream);border:0;border-right:1px solid var(--line);border-radius:0;padding:0;min-height:0;overflow:auto;scrollbar-width:thin;box-shadow:4px 0 24px rgba(17,44,41,.08);z-index:700;backdrop-filter:none}
+.peonie-map .page>header>*{flex:none}
+.peonie-map .title-block{padding:24px 24px 18px;border-bottom:1px solid var(--line)}
+.peonie-map .title-block h1{font-size:31px;line-height:1.08;margin:20px 0 6px}
+.peonie-map .title-block .subtitle{font-size:12px;line-height:1.5}
+.peonie-map .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:7px;padding:16px 24px;width:100%;border-bottom:1px solid var(--line)}
+.peonie-map .actions .section-label{grid-column:1/-1;color:#66766d;font-size:9px;letter-spacing:1.5px;font-weight:700;margin:5px 0 2px}
+.peonie-map .actions .auth-user{grid-column:1/-1;overflow-wrap:anywhere;white-space:normal}
+.peonie-map button,.peonie-map .link-button{border-radius:8px;font-weight:600;background:#fff;color:var(--forest);border:1px solid #d5dad1;padding:8px 10px;font-size:12px;line-height:1.4;text-align:center;box-shadow:none}
+.peonie-map button:hover,.peonie-map .link-button:hover{background:#e9ede5}
+.peonie-map button:disabled{opacity:.5;cursor:not-allowed}
+.peonie-map button.auth-submit,.peonie-map #btnTable{background:var(--forest);color:#fff;border-color:var(--forest)}
+.peonie-map .map-shell{min-height:0;height:100%;border:0;border-radius:0;box-shadow:none;position:relative;overflow:hidden;background:#dce5dc}
+.peonie-map #map{height:100%;min-height:0;width:100%;background:#dce5dc}
+.peonie-map .panel,.peonie-map .pie-panel{position:static;width:auto;z-index:auto;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;padding:17px 24px;margin:0}
+.peonie-map .panel{border-bottom:1px solid var(--line)}
+.peonie-map .panel h2,.peonie-map .pie-panel h3{font:normal 22px/1.2 var(--serif);margin-bottom:13px}
+.peonie-map .stat{background:#e9ede5;border:1px solid #e1e4da;border-radius:10px}
+.peonie-map .stat strong,.peonie-map .pie-total strong{font:normal 25px/1.1 var(--serif);color:var(--forest)}
+.peonie-map #lastUpdate{font:600 12px/1.4 var(--sans);overflow-wrap:anywhere}
+.peonie-map .legend{font-size:12px;gap:7px}.peonie-map .legend-heading{font-size:12px}.peonie-map .status{font-size:11px}
+.peonie-map .pie-chart{width:96px;height:96px}.peonie-map .pie-chart::after{inset:23px}
+.peonie-map .map-topbar{position:absolute;z-index:510;top:14px;left:58px;right:60px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;flex-wrap:wrap}
+.peonie-map .map-topbar>*{pointer-events:auto;background:rgba(255,255,255,.96);border:1px solid #e1e4da;border-radius:10px;box-shadow:0 4px 18px rgba(16,47,35,.12)}
+.peonie-map .map-location-pill{padding:10px 12px;font-size:11px;color:#496459;font-weight:700}
+.peonie-map .map-style-control{display:flex;gap:4px;padding:4px;flex-wrap:wrap}
+.peonie-map .map-style-control button{border:0;padding:7px 10px;white-space:nowrap;flex:none}
+.peonie-map .map-style-control button[aria-pressed=true]{color:white;background:var(--forest)}
+.peonie-map .leaflet-container{font-family:var(--sans)}
+.peonie-map .leaflet-control-zoom,.peonie-map .leaflet-control-layers{border:0!important;border-radius:10px!important;box-shadow:0 3px 18px rgba(26,45,44,.18)!important}
+.peonie-map .leaflet-control-layers-expanded{padding:12px;max-width:min(290px,calc(100vw - 20px));max-height:65vh;overflow:auto}
+.peonie-map .leaflet-control-layers label{font-size:12px;line-height:1.7;color:var(--forest)}
+.peonie-map .leaflet-control-zoom a{color:var(--forest);width:35px;height:35px;line-height:35px}
+.peonie-map .leaflet-popup-content-wrapper,.peonie-map .auth-modal,.peonie-map .table-modal-content,.peonie-map .photo-modal-content{border-radius:12px}
+.peonie-map .popup-title{font:normal 21px/1.15 var(--serif)}
+.peonie-map .records-table th,.peonie-map .records-table tr:hover td{background:#e9ede5}
+.peonie-map .records-table td,.peonie-map .records-table th{border-color:var(--line)}
+.peonie-map .gis-extra{padding:15px 24px;border-bottom:1px solid var(--line);font-size:12px}
+.peonie-map .gis-extra summary{cursor:pointer;font-weight:700;color:var(--forest)}
+.peonie-map .gis-extra label{display:block;margin:10px 0 4px;font-weight:600}
+.peonie-map .gis-extra input,.peonie-map .gis-extra select{width:100%;min-width:0;border:1px solid #d5dad1;background:white;border-radius:7px;padding:7px;font-size:12px;color:var(--forest)}
+.peonie-map .gis-extra button{margin:7px 0 0;width:100%}.peonie-map .gis-extra p{line-height:1.5;margin-top:8px;color:var(--muted)}
+.peonie-map .page.sidebar-closed{grid-template-columns:0 minmax(0,1fr)}.peonie-map .page.sidebar-closed>header{visibility:hidden}
+.peonie-map .is-hidden{display:none!important}
+.peonie-form .card,.peonie-guide .card,.peonie-guide header{border-radius:12px;box-shadow:var(--shadow)}
+.peonie-form .wrap{margin-inline:auto}
+@media(max-width:900px){.peonie-home .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.peonie-map .page{grid-template-columns:1fr;grid-template-rows:minmax(0,43%) minmax(0,1fr)}
+.peonie-map .page.sidebar-closed{grid-template-columns:1fr;grid-template-rows:0 minmax(0,1fr)}
+.peonie-map .page>header{border-right:0;border-bottom:1px solid var(--line)}
+.peonie-map .title-block{padding:12px 16px}.peonie-map .title-block h1{font-size:23px;margin:10px 0 4px}
+.peonie-map .actions,.peonie-map .panel,.peonie-map .pie-panel,.peonie-map .gis-extra{padding:12px 16px}
+.peonie-map .map-topbar{left:52px;right:52px;top:10px;gap:4px}
+.peonie-map .map-location-pill{display:none}
+.peonie-map .map-style-control button{padding:5px 7px;font-size:11px}
+.peonie-map .leaflet-control-layers-expanded{max-height:35vh}}
+@media(max-width:480px){.peonie-home .grid{grid-template-columns:1fr}.peonie-home .card{min-height:180px}}

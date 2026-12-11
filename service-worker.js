@@ -1,10 +1,11 @@
-const CACHE_NAME = "peonie-survey-v1";
+const CACHE_PREFIX = "geoportalepeonie-";
+const CACHE_NAME = CACHE_PREFIX + "v2";
 
 const APP_SHELL = [
   "./",
   "index.html",
   "survey.htm",
-  "mappa.html",
+  "geoportale.css",
   "manifest.json"
 ];
 
@@ -29,7 +30,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -62,11 +63,11 @@ self.addEventListener("fetch", event => {
           return response;
         })
         .catch(() =>
-          caches.match(request)
+          caches.open(CACHE_NAME).then(cache => cache.match(request))
             .then(cached =>
               cached ||
-              caches.match("survey.htm") ||
-              caches.match("index.html")
+              caches.open(CACHE_NAME).then(cache => cache.match("survey.htm")) ||
+              caches.open(CACHE_NAME).then(cache => cache.match("index.html"))
             )
         )
     );
@@ -79,7 +80,7 @@ self.addEventListener("fetch", event => {
     e salva una copia per gli usi successivi.
   */
   event.respondWith(
-    caches.match(request).then(cached => {
+    caches.open(CACHE_NAME).then(cache => cache.match(request)).then(cached => {
       if (cached) return cached;
 
       return fetch(request).then(response => {
