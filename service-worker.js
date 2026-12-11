@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "geoportalepeonie-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 
 const APP_SHELL = [
   "./",
@@ -63,12 +63,12 @@ self.addEventListener("fetch", event => {
           return response;
         })
         .catch(() =>
-          caches.open(CACHE_NAME).then(cache => cache.match(request))
-            .then(cached =>
-              cached ||
-              caches.open(CACHE_NAME).then(cache => cache.match("survey.htm")) ||
-              caches.open(CACHE_NAME).then(cache => cache.match("index.html"))
-            )
+          caches.open(CACHE_NAME).then(async cache =>
+            (await cache.match(request)) ||
+            (await cache.match("survey.htm")) ||
+            (await cache.match("index.html")) ||
+            new Response("Offline", {status: 503})
+          )
         )
     );
     return;
